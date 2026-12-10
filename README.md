@@ -121,6 +121,20 @@ Tavernkeeper follows a modular monolith architecture:
 - Discord permissions are enforced at command execution time.
 - Database schema changes are managed through Flyway.
 
+#### Runtime infrastructure
+
+- Slash commands are synchronized during startup before
+  application readiness is announced.
+- Runtime database operations initiated by Discord commands
+  and listeners are delegated to a dedicated database worker.
+- A bounded task queue prevents uncontrolled memory growth
+  under heavy load.
+- Database-backed commands use deferred interaction responses
+  and provide feedback when the executor rejects a task.
+- During graceful shutdown, the database executor drains
+  accepted tasks before the Discord connection is closed,
+  subject to a shutdown timeout.
+
 ## Testing
 
 ```powershell

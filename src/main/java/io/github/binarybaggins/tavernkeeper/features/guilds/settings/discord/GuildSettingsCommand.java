@@ -22,14 +22,16 @@ import net.dv8tion.jda.api.interactions.commands.build.SubcommandData;
 public final class GuildSettingsCommand implements SlashCommand {
 
     private final GuildSettingsService service;
+    private final DeferredReply deferredReply;
 
     /**
      * Constructs a new GuildSettingsCommand with the specified service.
      *
      * @param service the guild settings service
      */
-    public GuildSettingsCommand(GuildSettingsService service) {
+    public GuildSettingsCommand(GuildSettingsService service, DeferredReply deferredReply) {
         this.service = Objects.requireNonNull(service);
+        this.deferredReply = Objects.requireNonNull(deferredReply);
     }
 
     /**
@@ -87,7 +89,7 @@ public final class GuildSettingsCommand implements SlashCommand {
 
         String guildId = guild.get().getId();
 
-        DeferredReply.send(event, () -> {
+        deferredReply.send(event, () -> {
             var settings = service.getSettings(guildId);
 
             return "**Server settings**\nLanguage: "
@@ -124,7 +126,7 @@ public final class GuildSettingsCommand implements SlashCommand {
 
         String guildId = guild.get().getId();
 
-        DeferredReply.send(event, () -> {
+        deferredReply.send(event, () -> {
             service.setLocale(guildId, locale);
 
             return "Server language changed to **"

@@ -8,8 +8,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import io.github.binarybaggins.tavernkeeper.discord.commands.DeferredReply;
 import io.github.binarybaggins.tavernkeeper.features.guilds.activation.GuildFeatureService;
-
+import io.github.binarybaggins.tavernkeeper.persistence.DatabaseTaskExecutor;
 import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
@@ -20,272 +21,285 @@ import net.dv8tion.jda.api.interactions.commands.build.SubcommandData;
 import net.dv8tion.jda.api.requests.restaction.interactions.ReplyCallbackAction;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 class GuildFeatureCommandTest {
 
-    private static final String GUILD_ID = "123456789012345678";
+        private static final String GUILD_ID = "123456789012345678";
 
-    private static final String PROGRESSION = "progression";
-    private static final String ECONOMY = "economy";
+        private static final String PROGRESSION = "progression";
+        private static final String ECONOMY = "economy";
 
-    private GuildFeatureService service;
-    private GuildFeatureCommand command;
+        private GuildFeatureService service;
+        private GuildFeatureCommand command;
 
-    private SlashCommandInteractionEvent event;
-    private Guild guild;
-    private Member member;
-    private ReplyCallbackAction replyAction;
-    private InteractionHook hook;
+        private SlashCommandInteractionEvent event;
+        private Guild guild;
+        private Member member;
+        private ReplyCallbackAction replyAction;
+        private InteractionHook hook;
 
-    @BeforeEach
-    void setUp() {
-        service = mock(GuildFeatureService.class);
-        command = new GuildFeatureCommand(service);
+        @BeforeEach
+        void setUp() {
+                service = mock(GuildFeatureService.class);
+                var executor = mock(DatabaseTaskExecutor.class);
 
-        event = mock(SlashCommandInteractionEvent.class);
-        guild = mock(Guild.class);
-        member = mock(Member.class);
-        replyAction = mock(ReplyCallbackAction.class);
-        hook = mock(InteractionHook.class, RETURNS_DEEP_STUBS);
+                when(executor.tryExecute(any(Runnable.class)))
+                                .thenAnswer(invocation -> {
+                                        Runnable task = invocation.getArgument(0);
+                                        task.run();
+                                        return true;
+                                });
 
-        when(guild.getId()).thenReturn(GUILD_ID);
-        when(event.getGuild()).thenReturn(guild);
-        when(event.getMember()).thenReturn(member);
+                var deferredReply = new DeferredReply(executor);
+                command = new GuildFeatureCommand(service, deferredReply);
 
-        when(event.reply(anyString())).thenReturn(replyAction);
-        when(replyAction.setEphemeral(true)).thenReturn(replyAction);
-        when(event.deferReply(true)).thenReturn(replyAction);
+                event = mock(SlashCommandInteractionEvent.class);
+                guild = mock(Guild.class);
+                member = mock(Member.class);
+                replyAction = mock(ReplyCallbackAction.class);
+                hook = mock(InteractionHook.class, RETURNS_DEEP_STUBS);
 
-        when(service.supportedFeatures())
-                .thenReturn(Set.of(PROGRESSION, ECONOMY));
+                when(guild.getId()).thenReturn(GUILD_ID);
+                when(event.getGuild()).thenReturn(guild);
+                when(event.getMember()).thenReturn(member);
 
-        doAnswer(invocation -> {
-            Consumer<InteractionHook> callback = invocation.getArgument(0);
+                when(event.reply(anyString())).thenReturn(replyAction);
+                when(replyAction.setEphemeral(true)).thenReturn(replyAction);
+                when(event.deferReply(true)).thenReturn(replyAction);
 
-            callback.accept(hook);
+                when(service.supportedFeatures())
+                                .thenReturn(Set.of(PROGRESSION, ECONOMY));
 
-            return null;
-        }).when(replyAction).queue(any());
-    }
+                doAnswer(invocation -> {
+                        Consumer<InteractionHook> callback = invocation.getArgument(0);
 
-    @Test
-    void shouldOnlyRegisterListWhenNoFeaturesAreSupported() {
-        when(service.supportedFeatures()).thenReturn(Set.of());
+                        callback.accept(hook);
 
-        var definition = command.definition();
-
-        assertEquals("features", definition.getName());
-
-        assertEquals(
-                Set.of("list"),
-                Set.copyOf(definition.getSubcommands().stream()
-                        .map(SubcommandData::getName)
-                        .toList()));
-    }
-
-    @Test
-    void shouldRegisterManagementSubcommandsWhenFeaturesAreSupported() {
-        var definition = command.definition();
-
-        assertEquals(
-                Set.of("list", "enable", "disable"),
-                Set.copyOf(definition.getSubcommands().stream()
-                        .map(SubcommandData::getName)
-                        .toList()));
-
-        for (var subcommand : definition.getSubcommands()) {
-            if (subcommand.getName().equals("list")) {
-                assertTrue(subcommand.getOptions().isEmpty());
-                continue;
-            }
-
-            var option = subcommand.getOptions().getFirst();
-
-            assertEquals("feature", option.getName());
-            assertTrue(option.isRequired());
-
-            assertEquals(
-                    Set.of(PROGRESSION, ECONOMY),
-                    Set.copyOf(option.getChoices().stream()
-                            .map(choice -> choice.getAsString())
-                            .toList()));
+                        return null;
+                }).when(replyAction).queue(any());
         }
-    }
 
-    @Test
-    void shouldReportWhenNoFeaturesAreAvailable() {
-        when(event.getSubcommandName()).thenReturn("list");
-        when(service.supportedFeatures()).thenReturn(Set.of());
+        @Test
+        void shouldOnlyRegisterListWhenNoFeaturesAreSupported() {
+                when(service.supportedFeatures()).thenReturn(Set.of());
 
-        command.execute(event);
+                var definition = command.definition();
 
-        verify(event).reply(
-                "No optional features are currently available.");
+                assertEquals("features", definition.getName());
 
-        verify(replyAction).setEphemeral(true);
-        verify(service, never()).enabledFeatures(anyString());
-        verify(event, never()).deferReply(true);
-    }
+                assertEquals(
+                                Set.of("list"),
+                                Set.copyOf(definition.getSubcommands().stream()
+                                                .map(SubcommandData::getName)
+                                                .toList()));
+        }
 
-    @Test
-    void shouldListFeatureActivationStates() {
-        when(event.getSubcommandName()).thenReturn("list");
+        @Test
+        void shouldRegisterManagementSubcommandsWhenFeaturesAreSupported() {
+                var definition = command.definition();
 
-        when(service.enabledFeatures(GUILD_ID))
-                .thenReturn(Set.of(PROGRESSION));
+                assertEquals(
+                                Set.of("list", "enable", "disable"),
+                                Set.copyOf(definition.getSubcommands().stream()
+                                                .map(SubcommandData::getName)
+                                                .toList()));
 
-        command.execute(event);
+                for (var subcommand : definition.getSubcommands()) {
+                        if (subcommand.getName().equals("list")) {
+                                assertTrue(subcommand.getOptions().isEmpty());
+                                continue;
+                        }
 
-        var order = inOrder(event, service);
+                        var option = subcommand.getOptions().getFirst();
 
-        order.verify(event).deferReply(true);
-        order.verify(service).enabledFeatures(GUILD_ID);
+                        assertEquals("feature", option.getName());
+                        assertTrue(option.isRequired());
 
-        verify(hook).editOriginal(
-                "**Server features**\n"
-                        + "- **economy**: Disabled\n"
-                        + "- **progression**: Enabled");
-    }
+                        assertEquals(
+                                        Set.of(PROGRESSION, ECONOMY),
+                                        Set.copyOf(option.getChoices().stream()
+                                                        .map(choice -> choice.getAsString())
+                                                        .toList()));
+                }
+        }
 
-    @Test
-    void shouldRejectListOutsideGuild() {
-        when(event.getSubcommandName()).thenReturn("list");
-        when(event.getGuild()).thenReturn(null);
+        @Test
+        void shouldReportWhenNoFeaturesAreAvailable() {
+                when(event.getSubcommandName()).thenReturn("list");
+                when(service.supportedFeatures()).thenReturn(Set.of());
 
-        command.execute(event);
+                command.execute(event);
 
-        verify(event).reply(
-                "This command can only be used in a server.");
+                verify(event).reply(
+                                "No optional features are currently available.");
 
-        verifyNoInteractions(service);
-    }
+                verify(replyAction).setEphemeral(true);
+                verify(service, never()).enabledFeatures(anyString());
+                verify(event, never()).deferReply(true);
+        }
 
-    @Test
-    void shouldEnableFeature() {
-        prepareFeatureChange("enable", PROGRESSION);
+        @Test
+        void shouldListFeatureActivationStates() {
+                when(event.getSubcommandName()).thenReturn("list");
 
-        command.execute(event);
+                when(service.enabledFeatures(GUILD_ID))
+                                .thenReturn(Set.of(PROGRESSION));
 
-        var order = inOrder(event, service);
+                command.execute(event);
 
-        order.verify(event).deferReply(true);
-        order.verify(service)
-                .setEnabled(GUILD_ID, PROGRESSION, true);
+                var order = inOrder(event, service);
 
-        verify(hook).editOriginal(
-                "Feature **progression** has been enabled.");
-    }
+                order.verify(event).deferReply(true);
+                order.verify(service).enabledFeatures(GUILD_ID);
 
-    @Test
-    void shouldDisableFeature() {
-        prepareFeatureChange("disable", PROGRESSION);
+                verify(hook).editOriginal(
+                                "**Server features**\n"
+                                                + "- **economy**: Disabled\n"
+                                                + "- **progression**: Enabled");
+        }
 
-        command.execute(event);
+        @Test
+        void shouldRejectListOutsideGuild() {
+                when(event.getSubcommandName()).thenReturn("list");
+                when(event.getGuild()).thenReturn(null);
 
-        verify(service)
-                .setEnabled(GUILD_ID, PROGRESSION, false);
+                command.execute(event);
 
-        verify(hook).editOriginal(
-                "Feature **progression** has been disabled.");
-    }
+                verify(event).reply(
+                                "This command can only be used in a server.");
 
-    @ParameterizedTest
-    @ValueSource(strings = { "enable", "disable" })
-    void shouldRejectUnauthorizedFeatureChanges(String subcommand) {
-        prepareFeatureChange(subcommand, PROGRESSION);
+                verifyNoInteractions(service);
+        }
 
-        when(member.hasPermission(Permission.MANAGE_SERVER))
-                .thenReturn(false);
+        @Test
+        void shouldEnableFeature() {
+                prepareFeatureChange("enable", PROGRESSION);
 
-        command.execute(event);
+                command.execute(event);
 
-        verify(event).reply(
-                "You need the Manage Server permission "
-                        + "to use this command.");
+                var order = inOrder(event, service);
 
-        verifyNoInteractions(service);
-        verify(event, never()).deferReply(true);
-    }
+                order.verify(event).deferReply(true);
+                order.verify(service)
+                                .setEnabled(GUILD_ID, PROGRESSION, true);
 
-    @Test
-    void shouldRejectMissingFeatureOption() {
-        prepareFeatureChange("enable", PROGRESSION);
+                verify(hook).editOriginal(
+                                "Feature **progression** has been enabled.");
+        }
 
-        when(event.getOption("feature")).thenReturn(null);
+        @Test
+        void shouldDisableFeature() {
+                prepareFeatureChange("disable", PROGRESSION);
 
-        command.execute(event);
+                command.execute(event);
 
-        verify(event).reply("A feature must be specified.");
+                verify(service)
+                                .setEnabled(GUILD_ID, PROGRESSION, false);
 
-        verifyNoInteractions(service);
-        verify(event, never()).deferReply(true);
-    }
+                verify(hook).editOriginal(
+                                "Feature **progression** has been disabled.");
+        }
 
-    @Test
-    void shouldRejectUnsupportedFeature() {
-        prepareFeatureChange("enable", "unknown");
+        @ParameterizedTest
+        @ValueSource(strings = { "enable", "disable" })
+        void shouldRejectUnauthorizedFeatureChanges(String subcommand) {
+                prepareFeatureChange(subcommand, PROGRESSION);
 
-        command.execute(event);
+                when(member.hasPermission(Permission.MANAGE_SERVER))
+                                .thenReturn(false);
 
-        verify(event).reply("This feature is not supported.");
+                command.execute(event);
 
-        verify(service, never())
-                .setEnabled(anyString(), anyString(), anyBoolean());
+                verify(event).reply(
+                                "You need the Manage Server permission "
+                                                + "to use this command.");
 
-        verify(event, never()).deferReply(true);
-    }
+                verifyNoInteractions(service);
+                verify(event, never()).deferReply(true);
+        }
 
-    @Test
-    void shouldRejectUnknownSubcommand() {
-        when(event.getSubcommandName()).thenReturn("unknown");
+        @Test
+        void shouldRejectMissingFeatureOption() {
+                prepareFeatureChange("enable", PROGRESSION);
 
-        command.execute(event);
+                when(event.getOption("feature")).thenReturn(null);
 
-        verify(event).reply("Unknown features command.");
+                command.execute(event);
 
-        verifyNoInteractions(service);
-    }
+                verify(event).reply("A feature must be specified.");
 
-    @Test
-    void shouldHandleFeatureReadFailure() {
-        when(event.getSubcommandName()).thenReturn("list");
+                verifyNoInteractions(service);
+                verify(event, never()).deferReply(true);
+        }
 
-        when(service.enabledFeatures(GUILD_ID))
-                .thenThrow(new IllegalStateException("Database failure"));
+        @Test
+        void shouldRejectUnsupportedFeature() {
+                prepareFeatureChange("enable", "unknown");
 
-        command.execute(event);
+                command.execute(event);
 
-        verify(hook).editOriginal(
-                "An unexpected error occurred.");
-    }
+                verify(event).reply("This feature is not supported.");
 
-    @Test
-    void shouldHandleFeatureWriteFailure() {
-        prepareFeatureChange("enable", PROGRESSION);
+                verify(service, never())
+                                .setEnabled(anyString(), anyString(), anyBoolean());
 
-        doThrow(new IllegalStateException("Database failure"))
-                .when(service)
-                .setEnabled(GUILD_ID, PROGRESSION, true);
+                verify(event, never()).deferReply(true);
+        }
 
-        command.execute(event);
+        @Test
+        void shouldRejectUnknownSubcommand() {
+                when(event.getSubcommandName()).thenReturn("unknown");
 
-        verify(hook).editOriginal(
-                "An unexpected error occurred.");
-    }
+                command.execute(event);
 
-    private void prepareFeatureChange(
-            String subcommand,
-            String featureKey) {
+                verify(event).reply("Unknown features command.");
 
-        when(event.getSubcommandName()).thenReturn(subcommand);
+                verifyNoInteractions(service);
+        }
 
-        when(member.hasPermission(Permission.MANAGE_SERVER))
-                .thenReturn(true);
+        @Test
+        void shouldHandleFeatureReadFailure() {
+                when(event.getSubcommandName()).thenReturn("list");
 
-        var option = mock(OptionMapping.class);
+                when(service.enabledFeatures(GUILD_ID))
+                                .thenThrow(new IllegalStateException("Database failure"));
 
-        when(option.getAsString()).thenReturn(featureKey);
-        when(event.getOption("feature")).thenReturn(option);
-    }
+                command.execute(event);
+
+                verify(hook).editOriginal(
+                                "An unexpected error occurred.");
+        }
+
+        @Test
+        void shouldHandleFeatureWriteFailure() {
+                prepareFeatureChange("enable", PROGRESSION);
+
+                doThrow(new IllegalStateException("Database failure"))
+                                .when(service)
+                                .setEnabled(GUILD_ID, PROGRESSION, true);
+
+                command.execute(event);
+
+                verify(hook).editOriginal(
+                                "An unexpected error occurred.");
+        }
+
+        private void prepareFeatureChange(
+                        String subcommand,
+                        String featureKey) {
+
+                when(event.getSubcommandName()).thenReturn(subcommand);
+
+                when(member.hasPermission(Permission.MANAGE_SERVER))
+                                .thenReturn(true);
+
+                var option = mock(OptionMapping.class);
+
+                when(option.getAsString()).thenReturn(featureKey);
+                when(event.getOption("feature")).thenReturn(option);
+        }
 }

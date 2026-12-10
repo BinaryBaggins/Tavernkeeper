@@ -7,9 +7,10 @@ import java.util.function.Consumer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import io.github.binarybaggins.tavernkeeper.discord.commands.DeferredReply;
 import io.github.binarybaggins.tavernkeeper.features.guilds.settings.GuildSettings;
 import io.github.binarybaggins.tavernkeeper.features.guilds.settings.GuildSettingsService;
-
+import io.github.binarybaggins.tavernkeeper.persistence.DatabaseTaskExecutor;
 import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
@@ -18,6 +19,8 @@ import net.dv8tion.jda.api.interactions.InteractionHook;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import net.dv8tion.jda.api.requests.restaction.interactions.ReplyCallbackAction;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 class GuildSettingsCommandTest {
@@ -36,7 +39,18 @@ class GuildSettingsCommandTest {
     @BeforeEach
     void setUp() {
         service = mock(GuildSettingsService.class);
-        command = new GuildSettingsCommand(service);
+
+        var executor = mock(DatabaseTaskExecutor.class);
+
+        when(executor.tryExecute(any(Runnable.class)))
+                .thenAnswer(invocation -> {
+                    Runnable task = invocation.getArgument(0);
+                    task.run();
+                    return true;
+                });
+
+        var deferredReply = new DeferredReply(executor);
+        command = new GuildSettingsCommand(service, deferredReply);
 
         event = mock(SlashCommandInteractionEvent.class);
         guild = mock(Guild.class);

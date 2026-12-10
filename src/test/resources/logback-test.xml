@@ -20,6 +20,10 @@
         name="io.github.binarybaggins.tavernkeeper.discord.commands.DeferredReply"
         level="OFF" />
 
+    <logger
+        name="io.github.binarybaggins.tavernkeeper.persistence.DatabaseTaskExecutor"
+        level="OFF" />
+
     <root level="WARN">
         <appender-ref ref="CONSOLE" />
     </root>
