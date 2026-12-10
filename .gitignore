@@ -35,6 +35,9 @@ replay_pid*
 /data/
 *.log
 
+# Node.js
+/node_modules/
+
 # Visual Studio Code
 /.vscode/
 
