@@ -1,19 +1,17 @@
 package io.github.binarybaggins.tavernkeeper.discord.commands;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentMatchers;
-
-import net.dv8tion.jda.api.JDA;
-import net.dv8tion.jda.api.interactions.commands.Command;
-import net.dv8tion.jda.api.interactions.commands.build.CommandData;
-import net.dv8tion.jda.api.requests.restaction.CommandListUpdateAction;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import java.util.Collection;
 import java.util.List;
+import net.dv8tion.jda.api.JDA;
+import net.dv8tion.jda.api.interactions.commands.Command;
+import net.dv8tion.jda.api.interactions.commands.build.CommandData;
+import net.dv8tion.jda.api.requests.restaction.CommandListUpdateAction;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentMatchers;
 
 class CommandRegistryTest {
 
@@ -42,9 +40,7 @@ class CommandRegistryTest {
     void shouldRejectDuplicateCommand() {
         registry.register(new PingCommand());
 
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> registry.register(new PingCommand()));
+        assertThrows(IllegalArgumentException.class, () -> registry.register(new PingCommand()));
     }
 
     @Test
@@ -53,9 +49,7 @@ class CommandRegistryTest {
 
         registry.register(original);
 
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> registry.register(new PingCommand()));
+        assertThrows(IllegalArgumentException.class, () -> registry.register(new PingCommand()));
 
         assertSame(original, registry.find("ping").orElseThrow());
     }
@@ -77,11 +71,13 @@ class CommandRegistryTest {
         var order = inOrder(jda, action);
 
         order.verify(jda).updateCommands();
-        order.verify(action).addCommands(
+        order
+            .verify(action)
+            .addCommands(
                 ArgumentMatchers.<Collection<? extends CommandData>>argThat(
-                        definitions -> definitions.size() == 1
-                                && definitions.iterator().next()
-                                        .getName().equals("ping")));
+                    definitions -> definitions.size() == 1 && definitions.iterator().next().getName().equals("ping")
+                )
+            );
         order.verify(action).complete();
 
         verify(action, never()).queue();
@@ -97,14 +93,11 @@ class CommandRegistryTest {
         when(jda.updateCommands()).thenReturn(action);
         when(action.addCommands(anyCollection())).thenReturn(action);
 
-        var failure = new IllegalStateException(
-                "Command synchronization failed");
+        var failure = new IllegalStateException("Command synchronization failed");
 
         when(action.complete()).thenThrow(failure);
 
-        var thrown = assertThrows(
-                IllegalStateException.class,
-                () -> registry.synchronize(jda));
+        var thrown = assertThrows(IllegalStateException.class, () -> registry.synchronize(jda));
 
         assertSame(failure, thrown);
     }
@@ -120,11 +113,8 @@ class CommandRegistryTest {
 
         registry.synchronize(jda);
 
-        verify(action).addCommands(
-                ArgumentMatchers.<Collection<? extends CommandData>>argThat(
-                        Collection::isEmpty));
+        verify(action).addCommands(ArgumentMatchers.<Collection<? extends CommandData>>argThat(Collection::isEmpty));
 
         verify(action).complete();
     }
-
 }

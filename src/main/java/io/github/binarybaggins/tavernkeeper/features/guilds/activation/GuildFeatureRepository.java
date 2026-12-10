@@ -6,7 +6,6 @@ import java.util.Set;
  * Repository for managing guild feature activation.
  */
 public interface GuildFeatureRepository {
-
     /**
      * Finds the set of enabled features for the specified guild.
      *

@@ -1,4 +1,3 @@
-
 package io.github.binarybaggins.tavernkeeper.persistence;
 
 import java.util.Objects;
@@ -6,7 +5,6 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,20 +37,18 @@ public final class DatabaseTaskExecutor implements AutoCloseable {
      */
     public DatabaseTaskExecutor(int queueCapacity) {
         if (queueCapacity <= 0) {
-            throw new IllegalArgumentException(
-                    "Queue capacity must be positive.");
+            throw new IllegalArgumentException("Queue capacity must be positive.");
         }
 
         this.executor = new ThreadPoolExecutor(
-                1,
-                1,
-                0L,
-                TimeUnit.MILLISECONDS,
-                new ArrayBlockingQueue<>(queueCapacity),
-                Thread.ofPlatform()
-                        .name("tavernkeeper-database-", 0)
-                        .factory(),
-                new ThreadPoolExecutor.AbortPolicy());
+            1,
+            1,
+            0L,
+            TimeUnit.MILLISECONDS,
+            new ArrayBlockingQueue<>(queueCapacity),
+            Thread.ofPlatform().name("tavernkeeper-database-", 0).factory(),
+            new ThreadPoolExecutor.AbortPolicy()
+        );
     }
 
     /**
@@ -85,7 +81,7 @@ public final class DatabaseTaskExecutor implements AutoCloseable {
      * Shuts down the database task executor gracefully, waiting for ongoing tasks
      * to complete.
      * If the shutdown times out or is interrupted, a forced shutdown is performed.
-     * 
+     *
      * @override {@link AutoCloseable#close()}
      */
     @Override
@@ -95,12 +91,8 @@ public final class DatabaseTaskExecutor implements AutoCloseable {
         executor.shutdown();
 
         try {
-            if (!executor.awaitTermination(
-                    SHUTDOWN_TIMEOUT_SECONDS,
-                    TimeUnit.SECONDS)) {
-
-                LOGGER.warn(
-                        "Database executor shutdown timed out.");
+            if (!executor.awaitTermination(SHUTDOWN_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+                LOGGER.warn("Database executor shutdown timed out.");
 
                 forceShutdown();
             }
@@ -113,9 +105,6 @@ public final class DatabaseTaskExecutor implements AutoCloseable {
     private void forceShutdown() {
         var discarded = executor.shutdownNow();
 
-        LOGGER.warn(
-                "Forced database executor shutdown; "
-                        + "{} queued tasks discarded.",
-                discarded.size());
+        LOGGER.warn("Forced database executor shutdown; " + "{} queued tasks discarded.", discarded.size());
     }
 }

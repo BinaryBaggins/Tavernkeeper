@@ -7,7 +7,6 @@ import java.util.Objects;
  * Configuration for the Discord bot.
  */
 public record BotConfig(String token, Path databasePath) {
-
     /**
      * Constructs a new BotConfig instance.
      *
@@ -20,8 +19,7 @@ public record BotConfig(String token, Path databasePath) {
         Objects.requireNonNull(token, "Discord token must not be null");
         Objects.requireNonNull(databasePath, "Database path must not be null");
         if (token.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Discord token must not be empty.");
+            throw new IllegalArgumentException("Discord token must not be empty.");
         }
     }
 

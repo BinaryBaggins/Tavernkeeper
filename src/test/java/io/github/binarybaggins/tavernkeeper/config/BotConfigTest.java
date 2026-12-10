@@ -1,12 +1,11 @@
 package io.github.binarybaggins.tavernkeeper.config;
 
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class BotConfigTest {
 
@@ -20,16 +19,12 @@ class BotConfigTest {
     @ParameterizedTest
     @ValueSource(strings = { "", " ", "\t", "\n" })
     void shouldRejectBlankToken(String token) {
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> new BotConfig(token, Path.of("test.db")));
+        assertThrows(IllegalArgumentException.class, () -> new BotConfig(token, Path.of("test.db")));
     }
 
     @Test
     void shouldRejectMissingToken() {
-        assertThrows(
-                NullPointerException.class,
-                () -> new BotConfig(null, Path.of("test.db")));
+        assertThrows(NullPointerException.class, () -> new BotConfig(null, Path.of("test.db")));
     }
 
     @Test

@@ -29,8 +29,7 @@ public final class GuildSettingsService {
      * @return the GuildSettings for the guild, never null
      */
     public GuildSettings getSettings(String guildId) {
-        return repository.findByGuildId(guildId)
-                .orElseGet(() -> GuildSettings.defaults(guildId));
+        return repository.findByGuildId(guildId).orElseGet(() -> GuildSettings.defaults(guildId));
     }
 
     /**
@@ -44,8 +43,7 @@ public final class GuildSettingsService {
         Objects.requireNonNull(locale);
 
         if (!SUPPORTED_LOCALES.contains(locale)) {
-            throw new IllegalArgumentException(
-                    "Unsupported locale: " + locale.toLanguageTag());
+            throw new IllegalArgumentException("Unsupported locale: " + locale.toLanguageTag());
         }
 
         repository.save(new GuildSettings(guildId, locale));

@@ -6,10 +6,7 @@ import java.util.Objects;
 /**
  * Represents the settings for a guild.
  */
-public record GuildSettings(
-        String guildId,
-        Locale locale) {
-
+public record GuildSettings(String guildId, Locale locale) {
     /**
      * Constructs a new GuildSettings instance, validating the inputs.
      *
@@ -21,8 +18,7 @@ public record GuildSettings(
         Objects.requireNonNull(locale);
 
         if (guildId.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Guild ID must not be blank.");
+            throw new IllegalArgumentException("Guild ID must not be blank.");
         }
     }
 

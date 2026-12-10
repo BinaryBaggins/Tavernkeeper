@@ -1,14 +1,12 @@
 package io.github.binarybaggins.tavernkeeper.features.guilds.settings.discord;
 
-import java.util.Comparator;
-import java.util.Locale;
-import java.util.Objects;
-
 import io.github.binarybaggins.tavernkeeper.discord.commands.DeferredReply;
 import io.github.binarybaggins.tavernkeeper.discord.commands.GuildCommandChecks;
 import io.github.binarybaggins.tavernkeeper.discord.commands.SlashCommand;
 import io.github.binarybaggins.tavernkeeper.features.guilds.settings.GuildSettingsService;
-
+import java.util.Comparator;
+import java.util.Locale;
+import java.util.Objects;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
@@ -41,27 +39,18 @@ public final class GuildSettingsCommand implements SlashCommand {
      */
     @Override
     public SlashCommandData definition() {
-        var languageOption = new OptionData(
-                OptionType.STRING,
-                "language",
-                "The preferred server language",
-                true);
+        var languageOption = new OptionData(OptionType.STRING, "language", "The preferred server language", true);
 
-        service.supportedLocales().stream()
-                .sorted(Comparator.comparing(Locale::toLanguageTag))
-                .forEach(locale -> languageOption.addChoice(
-                        locale.getDisplayName(Locale.ENGLISH),
-                        locale.toLanguageTag()));
+        service
+            .supportedLocales()
+            .stream()
+            .sorted(Comparator.comparing(Locale::toLanguageTag))
+            .forEach(locale -> languageOption.addChoice(locale.getDisplayName(Locale.ENGLISH), locale.toLanguageTag()));
 
-        return Commands.slash("settings", "Manage server settings")
-                .addSubcommands(
-                        new SubcommandData(
-                                "show",
-                                "Display current server settings"),
-                        new SubcommandData(
-                                "language",
-                                "Change the server language")
-                                .addOptions(languageOption));
+        return Commands.slash("settings", "Manage server settings").addSubcommands(
+            new SubcommandData("show", "Display current server settings"),
+            new SubcommandData("language", "Change the server language").addOptions(languageOption)
+        );
     }
 
     /**
@@ -74,9 +63,7 @@ public final class GuildSettingsCommand implements SlashCommand {
         switch (event.getSubcommandName()) {
             case "show" -> showSettings(event);
             case "language" -> setLanguage(event);
-            case null, default -> event.reply("Unknown settings command.")
-                    .setEphemeral(true)
-                    .queue();
+            case null, default -> event.reply("Unknown settings command.").setEphemeral(true).queue();
         }
     }
 
@@ -92,8 +79,7 @@ public final class GuildSettingsCommand implements SlashCommand {
         deferredReply.send(event, () -> {
             var settings = service.getSettings(guildId);
 
-            return "**Server settings**\nLanguage: "
-                    + settings.locale().getDisplayName(Locale.ENGLISH);
+            return "**Server settings**\nLanguage: " + settings.locale().getDisplayName(Locale.ENGLISH);
         });
     }
 
@@ -107,9 +93,7 @@ public final class GuildSettingsCommand implements SlashCommand {
         var option = event.getOption("language");
 
         if (option == null) {
-            event.reply("A language must be specified.")
-                    .setEphemeral(true)
-                    .queue();
+            event.reply("A language must be specified.").setEphemeral(true).queue();
 
             return;
         }
@@ -117,9 +101,7 @@ public final class GuildSettingsCommand implements SlashCommand {
         var locale = Locale.forLanguageTag(option.getAsString());
 
         if (!service.supportedLocales().contains(locale)) {
-            event.reply("This language is not supported.")
-                    .setEphemeral(true)
-                    .queue();
+            event.reply("This language is not supported.").setEphemeral(true).queue();
 
             return;
         }
@@ -129,9 +111,7 @@ public final class GuildSettingsCommand implements SlashCommand {
         deferredReply.send(event, () -> {
             service.setLocale(guildId, locale);
 
-            return "Server language changed to **"
-                    + locale.getDisplayName(Locale.ENGLISH)
-                    + "**.";
+            return "Server language changed to **" + locale.getDisplayName(Locale.ENGLISH) + "**.";
         });
     }
 }

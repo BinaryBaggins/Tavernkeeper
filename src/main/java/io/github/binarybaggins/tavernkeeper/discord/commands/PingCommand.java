@@ -16,9 +16,7 @@ public final class PingCommand implements SlashCommand {
      */
     @Override
     public SlashCommandData definition() {
-        return Commands.slash(
-                "ping",
-                "Displays the Discord gateway latency.");
+        return Commands.slash("ping", "Displays the Discord gateway latency.");
     }
 
     /**
@@ -30,8 +28,9 @@ public final class PingCommand implements SlashCommand {
     public void execute(SlashCommandInteractionEvent event) {
         long latency = event.getJDA().getGatewayPing();
 
-        event.reply("Pong! Gateway latency: " + latency + " ms")
-                .setEphemeral(true)
-                .queue();
+        event
+            .reply("Pong! Gateway latency: " + latency + " ms")
+            .setEphemeral(true)
+            .queue();
     }
 }

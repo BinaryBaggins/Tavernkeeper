@@ -1,13 +1,12 @@
 package io.github.binarybaggins.tavernkeeper.discord.commands;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import static org.mockito.Mockito.*;
 
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.requests.restaction.interactions.ReplyCallbackAction;
-
-import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class CommandListenerTest {
 
@@ -52,8 +51,7 @@ class CommandListenerTest {
 
         when(event.getName()).thenReturn("test");
 
-        doThrow(new IllegalStateException("Test failure"))
-                .when(command).execute(event);
+        doThrow(new IllegalStateException("Test failure")).when(command).execute(event);
 
         var reply = mockReply("An unexpected error occurred.");
 
@@ -71,8 +69,7 @@ class CommandListenerTest {
         when(event.getName()).thenReturn("test");
         when(event.isAcknowledged()).thenReturn(true);
 
-        doThrow(new IllegalStateException("Test failure"))
-                .when(command).execute(event);
+        doThrow(new IllegalStateException("Test failure")).when(command).execute(event);
 
         listener.onSlashCommandInteraction(event);
 
@@ -83,8 +80,7 @@ class CommandListenerTest {
     private SlashCommand registerCommand(String name) {
         var command = mock(SlashCommand.class);
 
-        when(command.definition())
-                .thenReturn(Commands.slash(name, "Test command."));
+        when(command.definition()).thenReturn(Commands.slash(name, "Test command."));
 
         registry.register(command);
 

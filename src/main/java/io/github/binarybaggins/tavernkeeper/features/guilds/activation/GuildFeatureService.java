@@ -23,10 +23,7 @@ public final class GuildFeatureService {
      *                          must not be null
      * @param supportedFeatures the set of supported feature keys, must not be null
      */
-    public GuildFeatureService(
-            GuildFeatureRepository repository,
-            Set<String> supportedFeatures) {
-
+    public GuildFeatureService(GuildFeatureRepository repository, Set<String> supportedFeatures) {
         this.repository = Objects.requireNonNull(repository);
         this.supportedFeatures = Set.copyOf(supportedFeatures);
     }
@@ -47,9 +44,7 @@ public final class GuildFeatureService {
      * @return the set of enabled feature keys, never null
      */
     public Set<String> enabledFeatures(String guildId) {
-        return cache.computeIfAbsent(
-                guildId,
-                this::loadEnabledFeatures);
+        return cache.computeIfAbsent(guildId, this::loadEnabledFeatures);
     }
 
     /**
@@ -72,18 +67,11 @@ public final class GuildFeatureService {
      * @param featureKey the feature key, must be supported
      * @param enabled    true to enable the feature, false to disable it
      */
-    public void setEnabled(
-            String guildId,
-            String featureKey,
-            boolean enabled) {
-
+    public void setEnabled(String guildId, String featureKey, boolean enabled) {
         requireSupportedFeature(featureKey);
 
         cache.compute(guildId, (id, current) -> {
-            var updated = new HashSet<>(
-                    current != null
-                            ? current
-                            : loadEnabledFeatures(id));
+            var updated = new HashSet<>(current != null ? current : loadEnabledFeatures(id));
 
             if (enabled) {
                 updated.add(featureKey);
@@ -100,8 +88,7 @@ public final class GuildFeatureService {
     }
 
     private Set<String> loadEnabledFeatures(String guildId) {
-        var enabled = new HashSet<>(
-                repository.findEnabledFeatures(guildId));
+        var enabled = new HashSet<>(repository.findEnabledFeatures(guildId));
 
         enabled.retainAll(supportedFeatures);
 
@@ -112,8 +99,7 @@ public final class GuildFeatureService {
         Objects.requireNonNull(featureKey);
 
         if (!supportedFeatures.contains(featureKey)) {
-            throw new IllegalArgumentException(
-                    "Unsupported feature: " + featureKey);
+            throw new IllegalArgumentException("Unsupported feature: " + featureKey);
         }
     }
 }

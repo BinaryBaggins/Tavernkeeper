@@ -3,7 +3,6 @@ package io.github.binarybaggins.tavernkeeper.persistence;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-
 import org.flywaydb.core.Flyway;
 import org.jdbi.v3.core.Jdbi;
 import org.slf4j.Logger;
@@ -18,8 +17,7 @@ public final class Database {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(Database.class);
 
-    private Database() {
-    }
+    private Database() {}
 
     /**
      * Initializes the database at the specified path.
@@ -44,11 +42,7 @@ public final class Database {
         var dataSource = new SQLiteDataSource(config);
         dataSource.setUrl("jdbc:sqlite:" + path);
 
-        Flyway.configure()
-                .dataSource(dataSource)
-                .locations("classpath:db/migration")
-                .load()
-                .migrate();
+        Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").load().migrate();
 
         LOGGER.info("Database initialised successfully.");
 

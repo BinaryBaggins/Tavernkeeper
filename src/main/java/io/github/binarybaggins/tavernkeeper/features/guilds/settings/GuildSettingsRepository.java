@@ -6,7 +6,6 @@ import java.util.Optional;
  * Repository interface for managing GuildSettings.
  */
 public interface GuildSettingsRepository {
-
     /**
      * Finds the settings for a guild by its ID.
      *
