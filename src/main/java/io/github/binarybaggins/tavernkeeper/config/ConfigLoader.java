@@ -1,10 +1,8 @@
 package io.github.binarybaggins.tavernkeeper.config;
 
-import java.util.function.Function;
-
 import io.github.cdimascio.dotenv.Dotenv;
-
 import java.nio.file.Path;
+import java.util.function.Function;
 
 /**
  * Utility class for loading bot configuration from the environment.
@@ -13,8 +11,7 @@ public final class ConfigLoader {
 
     private static final String DEFAULT_DATABASE_PATH = "data/tavernkeeper.db";
 
-    private ConfigLoader() {
-    }
+    private ConfigLoader() {}
 
     /**
      * Loads the bot configuration from the environment using dotenv.
@@ -22,9 +19,7 @@ public final class ConfigLoader {
      * @return the loaded bot configuration
      */
     public static BotConfig load() {
-        var dotenv = Dotenv.configure()
-                .ignoreIfMissing()
-                .load();
+        var dotenv = Dotenv.configure().ignoreIfMissing().load();
 
         return load(dotenv::get);
     }

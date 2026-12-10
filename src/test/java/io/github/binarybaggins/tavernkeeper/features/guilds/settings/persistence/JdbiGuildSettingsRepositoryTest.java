@@ -1,20 +1,18 @@
 package io.github.binarybaggins.tavernkeeper.features.guilds.settings.persistence;
 
-import java.io.IOException;
-import java.nio.file.Path;
-import java.util.Locale;
-
-import org.jdbi.v3.core.statement.UnableToExecuteStatementException;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.binarybaggins.tavernkeeper.features.guilds.persistence.JdbiGuildRepository;
 import io.github.binarybaggins.tavernkeeper.features.guilds.settings.GuildSettings;
 import io.github.binarybaggins.tavernkeeper.features.guilds.settings.GuildSettingsRepository;
 import io.github.binarybaggins.tavernkeeper.persistence.Database;
-
-import static org.junit.jupiter.api.Assertions.*;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Locale;
+import org.jdbi.v3.core.statement.UnableToExecuteStatementException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class JdbiGuildSettingsRepositoryTest {
 
@@ -28,8 +26,7 @@ class JdbiGuildSettingsRepositoryTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        var jdbi = Database.initialize(
-                tempDir.resolve("test.db"));
+        var jdbi = Database.initialize(tempDir.resolve("test.db"));
 
         var guildRepository = new JdbiGuildRepository(jdbi);
 
@@ -50,9 +47,7 @@ class JdbiGuildSettingsRepositoryTest {
 
         repository.save(settings);
 
-        assertEquals(
-                settings,
-                repository.findByGuildId(GUILD_ID).orElseThrow());
+        assertEquals(settings, repository.findByGuildId(GUILD_ID).orElseThrow());
     }
 
     @Test
@@ -63,22 +58,16 @@ class JdbiGuildSettingsRepositoryTest {
 
         repository.save(updated);
 
-        assertEquals(
-                updated,
-                repository.findByGuildId(GUILD_ID).orElseThrow());
+        assertEquals(updated, repository.findByGuildId(GUILD_ID).orElseThrow());
     }
 
     @Test
     void shouldPreserveRegionalLocale() {
-        var settings = new GuildSettings(
-                GUILD_ID,
-                Locale.forLanguageTag("de-CH"));
+        var settings = new GuildSettings(GUILD_ID, Locale.forLanguageTag("de-CH"));
 
         repository.save(settings);
 
-        assertEquals(
-                settings,
-                repository.findByGuildId(GUILD_ID).orElseThrow());
+        assertEquals(settings, repository.findByGuildId(GUILD_ID).orElseThrow());
     }
 
     @Test
@@ -89,23 +78,15 @@ class JdbiGuildSettingsRepositoryTest {
         repository.save(first);
         repository.save(second);
 
-        assertEquals(
-                first,
-                repository.findByGuildId(GUILD_ID).orElseThrow());
+        assertEquals(first, repository.findByGuildId(GUILD_ID).orElseThrow());
 
-        assertEquals(
-                second,
-                repository.findByGuildId(OTHER_GUILD_ID).orElseThrow());
+        assertEquals(second, repository.findByGuildId(OTHER_GUILD_ID).orElseThrow());
     }
 
     @Test
     void shouldRejectSettingsForUnregisteredGuild() {
-        var settings = new GuildSettings(
-                "111111111111111111",
-                Locale.ENGLISH);
+        var settings = new GuildSettings("111111111111111111", Locale.ENGLISH);
 
-        assertThrows(
-                UnableToExecuteStatementException.class,
-                () -> repository.save(settings));
+        assertThrows(UnableToExecuteStatementException.class, () -> repository.save(settings));
     }
 }

@@ -6,7 +6,6 @@ import java.util.Optional;
  * Repository interface for managing guilds.
  */
 public interface GuildRepository {
-
     /**
      * Registers a new guild with the given ID.
      *

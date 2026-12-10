@@ -1,13 +1,12 @@
 package io.github.binarybaggins.tavernkeeper.features.guilds.settings;
 
-import java.util.Locale;
-import java.util.Optional;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+
+import java.util.Locale;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class GuildSettingsServiceTest {
 
@@ -24,12 +23,9 @@ class GuildSettingsServiceTest {
 
     @Test
     void shouldReturnDefaultSettingsWhenMissing() {
-        when(repository.findByGuildId(GUILD_ID))
-                .thenReturn(Optional.empty());
+        when(repository.findByGuildId(GUILD_ID)).thenReturn(Optional.empty());
 
-        assertEquals(
-                GuildSettings.defaults(GUILD_ID),
-                service.getSettings(GUILD_ID));
+        assertEquals(GuildSettings.defaults(GUILD_ID), service.getSettings(GUILD_ID));
 
         verify(repository, never()).save(any());
     }
@@ -38,8 +34,7 @@ class GuildSettingsServiceTest {
     void shouldReturnPersistedSettings() {
         var settings = new GuildSettings(GUILD_ID, Locale.ENGLISH);
 
-        when(repository.findByGuildId(GUILD_ID))
-                .thenReturn(Optional.of(settings));
+        when(repository.findByGuildId(GUILD_ID)).thenReturn(Optional.of(settings));
 
         assertSame(settings, service.getSettings(GUILD_ID));
     }
@@ -48,24 +43,19 @@ class GuildSettingsServiceTest {
     void shouldSaveSupportedLocale() {
         service.setLocale(GUILD_ID, Locale.ENGLISH);
 
-        verify(repository).save(
-                new GuildSettings(GUILD_ID, Locale.ENGLISH));
+        verify(repository).save(new GuildSettings(GUILD_ID, Locale.ENGLISH));
     }
 
     @Test
     void shouldRejectUnsupportedLocale() {
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> service.setLocale(GUILD_ID, Locale.JAPANESE));
+        assertThrows(IllegalArgumentException.class, () -> service.setLocale(GUILD_ID, Locale.JAPANESE));
 
         verifyNoInteractions(repository);
     }
 
     @Test
     void shouldRejectNullLocale() {
-        assertThrows(
-                NullPointerException.class,
-                () -> service.setLocale(GUILD_ID, null));
+        assertThrows(NullPointerException.class, () -> service.setLocale(GUILD_ID, null));
 
         verifyNoInteractions(repository);
     }

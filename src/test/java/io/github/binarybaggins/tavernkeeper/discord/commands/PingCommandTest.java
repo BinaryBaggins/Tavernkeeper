@@ -1,15 +1,14 @@
 package io.github.binarybaggins.tavernkeeper.discord.commands;
 
-import org.junit.jupiter.api.Test;
-
-import net.dv8tion.jda.api.JDA;
-import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
-import net.dv8tion.jda.api.requests.restaction.interactions.ReplyCallbackAction;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import net.dv8tion.jda.api.JDA;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
+import net.dv8tion.jda.api.requests.restaction.interactions.ReplyCallbackAction;
+import org.junit.jupiter.api.Test;
 
 class PingCommandTest {
 
@@ -43,8 +42,7 @@ class PingCommandTest {
         when(event.getJDA()).thenReturn(jda);
         when(jda.getGatewayPing()).thenReturn(42L);
 
-        when(event.reply("Pong! Gateway latency: 42 ms"))
-                .thenReturn(reply);
+        when(event.reply("Pong! Gateway latency: 42 ms")).thenReturn(reply);
 
         when(reply.setEphemeral(true)).thenReturn(reply);
 

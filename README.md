@@ -47,22 +47,22 @@ Never commit the `.env` file or share your Discord bot token.
 5. Configure the `.env` file.
 6. Create `.vscode/launch.json` with the following configuration:
 
-   ```json
-   {
-     "version": "0.2.0",
-     "configurations": [
-       {
-         "type": "java",
-         "name": "Tavernkeeper",
-         "request": "launch",
-         "mainClass": "io.github.binarybaggins.tavernkeeper.App",
-         "cwd": "${workspaceFolder}",
-         "vmArgs": "--enable-native-access=ALL-UNNAMED",
-         "console": "integratedTerminal"
-       }
-     ]
-   }
-   ```
+    ```json
+    {
+        "version": "0.2.0",
+        "configurations": [
+            {
+                "type": "java",
+                "name": "Tavernkeeper",
+                "request": "launch",
+                "mainClass": "io.github.binarybaggins.tavernkeeper.App",
+                "cwd": "${workspaceFolder}",
+                "vmArgs": "--enable-native-access=ALL-UNNAMED",
+                "console": "integratedTerminal"
+            }
+        ]
+    }
+    ```
 
 7. Press `F5` to start Tavernkeeper.
 8. Press `Ctrl+C` in the integrated terminal to shut down
@@ -142,6 +142,33 @@ mvn clean verify
 ```
 
 Unit tests do not require a Discord connection or bot token.
+
+## Code formatting
+
+Tavernkeeper uses Prettier with the Java plugin to maintain
+consistent Java source formatting.
+
+Node.js 24 and npm are required for formatting only.
+
+Install the formatting dependencies:
+
+```sh
+npm ci
+```
+
+Format all Java sources:
+
+```sh
+npm run format
+```
+
+Check formatting without modifying files:
+
+```sh
+npm run format:check
+```
+
+Formatting is verified automatically by continuous integration.
 
 ## Contributing
 

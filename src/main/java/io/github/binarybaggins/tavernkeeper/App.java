@@ -1,12 +1,5 @@
 package io.github.binarybaggins.tavernkeeper;
 
-import java.io.IOException;
-import java.util.Set;
-
-import org.jdbi.v3.core.Jdbi;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import io.github.binarybaggins.tavernkeeper.config.BotConfig;
 import io.github.binarybaggins.tavernkeeper.config.ConfigLoader;
 import io.github.binarybaggins.tavernkeeper.discord.DiscordBot;
@@ -23,12 +16,17 @@ import io.github.binarybaggins.tavernkeeper.features.guilds.settings.discord.Gui
 import io.github.binarybaggins.tavernkeeper.features.guilds.settings.persistence.JdbiGuildSettingsRepository;
 import io.github.binarybaggins.tavernkeeper.persistence.Database;
 import io.github.binarybaggins.tavernkeeper.persistence.DatabaseTaskExecutor;
+import java.io.IOException;
+import java.util.Set;
+import org.jdbi.v3.core.Jdbi;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class App {
+
     private static final Logger LOGGER = LoggerFactory.getLogger(App.class);
 
-    private App() {
-    }
+    private App() {}
 
     public static void main(String[] args) {
         LOGGER.info("Starting Tavernkeeper...");
@@ -57,30 +55,20 @@ public final class App {
 
         GuildRepository guildRepository = new JdbiGuildRepository(jdbi);
 
-        var guildSettingsService = new GuildSettingsService(
-                new JdbiGuildSettingsRepository(jdbi));
+        var guildSettingsService = new GuildSettingsService(new JdbiGuildSettingsRepository(jdbi));
 
-        var guildFeatureService = new GuildFeatureService(
-                new JdbiGuildFeatureRepository(jdbi),
-                Set.of());
+        var guildFeatureService = new GuildFeatureService(new JdbiGuildFeatureRepository(jdbi), Set.of());
 
         var databaseExecutor = new DatabaseTaskExecutor();
         var deferredReply = new DeferredReply(databaseExecutor);
 
         var registry = new CommandRegistry();
 
-        registry.register(
-                new PingCommand());
+        registry.register(new PingCommand());
 
-        registry.register(
-                new GuildSettingsCommand(
-                        guildSettingsService,
-                        deferredReply));
+        registry.register(new GuildSettingsCommand(guildSettingsService, deferredReply));
 
-        registry.register(
-                new GuildFeatureCommand(
-                        guildFeatureService,
-                        deferredReply));
+        registry.register(new GuildFeatureCommand(guildFeatureService, deferredReply));
 
         final DiscordBot bot;
 
@@ -94,13 +82,14 @@ public final class App {
         }
 
         Runtime.getRuntime().addShutdownHook(
-                new Thread(() -> {
-                    try {
-                        databaseExecutor.close();
-                    } finally {
-                        bot.close();
-                    }
-                }, "tavernkeeper-shutdown"));
+            new Thread(() -> {
+                try {
+                    databaseExecutor.close();
+                } finally {
+                    bot.close();
+                }
+            }, "tavernkeeper-shutdown")
+        );
 
         try {
             bot.awaitReady();

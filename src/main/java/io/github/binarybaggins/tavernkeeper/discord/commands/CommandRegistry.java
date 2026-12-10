@@ -3,11 +3,9 @@ package io.github.binarybaggins.tavernkeeper.discord.commands;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-
+import net.dv8tion.jda.api.JDA;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import net.dv8tion.jda.api.JDA;
 
 /**
  * A registry for managing slash commands.
@@ -29,8 +27,7 @@ public final class CommandRegistry {
         String name = command.definition().getName();
 
         if (commands.putIfAbsent(name, command) != null) {
-            throw new IllegalArgumentException(
-                    "Duplicate command: " + name);
+            throw new IllegalArgumentException("Duplicate command: " + name);
         }
 
         LOGGER.debug("Registered command: /{}", name);
@@ -56,17 +53,10 @@ public final class CommandRegistry {
      * @param jda the JDA instance to synchronize commands with
      */
     public void synchronize(JDA jda) {
-        var definitions = commands.values().stream()
-                .map(SlashCommand::definition)
-                .toList();
+        var definitions = commands.values().stream().map(SlashCommand::definition).toList();
 
-        var registered = jda.updateCommands()
-                .addCommands(definitions)
-                .complete();
+        var registered = jda.updateCommands().addCommands(definitions).complete();
 
-        LOGGER.info(
-                "Synchronized {} slash commands.",
-                registered.size());
+        LOGGER.info("Synchronized {} slash commands.", registered.size());
     }
-
 }

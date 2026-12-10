@@ -1,19 +1,16 @@
 package io.github.binarybaggins.tavernkeeper.discord.commands;
 
-import java.util.function.Consumer;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 import io.github.binarybaggins.tavernkeeper.persistence.DatabaseTaskExecutor;
-
+import java.util.function.Consumer;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.InteractionHook;
 import net.dv8tion.jda.api.requests.restaction.interactions.ReplyCallbackAction;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 class DeferredReplyTest {
 
@@ -41,13 +38,14 @@ class DeferredReplyTest {
         doAnswer(invocation -> {
             acknowledgement = invocation.getArgument(0);
             return null;
-        }).when(replyAction).queue(any());
+        })
+            .when(replyAction)
+            .queue(any());
     }
 
     @Test
     void shouldWaitForAcknowledgementBeforeSubmittingTask() {
-        when(executor.tryExecute(any(Runnable.class)))
-                .thenReturn(true);
+        when(executor.tryExecute(any(Runnable.class))).thenReturn(true);
 
         deferredReply.send(event, () -> "Success");
 
@@ -62,8 +60,7 @@ class DeferredReplyTest {
 
     @Test
     void shouldSendResponseAfterTaskExecution() {
-        when(executor.tryExecute(any(Runnable.class)))
-                .thenReturn(true);
+        when(executor.tryExecute(any(Runnable.class))).thenReturn(true);
 
         deferredReply.send(event, () -> "Success");
 
@@ -81,8 +78,7 @@ class DeferredReplyTest {
 
     @Test
     void shouldSendBusyResponseWhenTaskIsRejected() {
-        when(executor.tryExecute(any(Runnable.class)))
-                .thenReturn(false);
+        when(executor.tryExecute(any(Runnable.class))).thenReturn(false);
 
         deferredReply.send(event, () -> {
             fail("Rejected task must not be executed.");
@@ -93,19 +89,15 @@ class DeferredReplyTest {
 
         verify(executor).tryExecute(any(Runnable.class));
 
-        verify(hook).editOriginal(
-                "Tavernkeeper is temporarily busy. "
-                        + "Please try again later.");
+        verify(hook).editOriginal("Tavernkeeper is temporarily busy. " + "Please try again later.");
     }
 
     @Test
     void shouldHandleTaskFailure() {
-        when(executor.tryExecute(any(Runnable.class)))
-                .thenReturn(true);
+        when(executor.tryExecute(any(Runnable.class))).thenReturn(true);
 
         deferredReply.send(event, () -> {
-            throw new IllegalStateException(
-                    "Simulated database failure");
+            throw new IllegalStateException("Simulated database failure");
         });
 
         acknowledgement.accept(hook);
@@ -116,7 +108,6 @@ class DeferredReplyTest {
 
         assertDoesNotThrow(() -> captor.getValue().run());
 
-        verify(hook).editOriginal(
-                "An unexpected error occurred.");
+        verify(hook).editOriginal("An unexpected error occurred.");
     }
 }

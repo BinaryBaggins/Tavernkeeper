@@ -1,13 +1,11 @@
 package io.github.binarybaggins.tavernkeeper.features.guilds.activation.discord;
 
-import java.util.Objects;
-import java.util.stream.Collectors;
-
 import io.github.binarybaggins.tavernkeeper.discord.commands.DeferredReply;
 import io.github.binarybaggins.tavernkeeper.discord.commands.GuildCommandChecks;
 import io.github.binarybaggins.tavernkeeper.discord.commands.SlashCommand;
 import io.github.binarybaggins.tavernkeeper.features.guilds.activation.GuildFeatureService;
-
+import java.util.Objects;
+import java.util.stream.Collectors;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
@@ -40,40 +38,28 @@ public final class GuildFeatureCommand implements SlashCommand {
      */
     @Override
     public SlashCommandData definition() {
-        var command = Commands.slash(
-                "features",
-                "Manage optional server features");
+        var command = Commands.slash("features", "Manage optional server features");
 
-        command.addSubcommands(
-                new SubcommandData(
-                        "list",
-                        "List available server features"));
+        command.addSubcommands(new SubcommandData("list", "List available server features"));
 
         if (!service.supportedFeatures().isEmpty()) {
             command.addSubcommands(
-                    new SubcommandData(
-                            "enable",
-                            "Enable a server feature")
-                            .addOptions(createFeatureOption()),
-                    new SubcommandData(
-                            "disable",
-                            "Disable a server feature")
-                            .addOptions(createFeatureOption()));
+                new SubcommandData("enable", "Enable a server feature").addOptions(createFeatureOption()),
+                new SubcommandData("disable", "Disable a server feature").addOptions(createFeatureOption())
+            );
         }
 
         return command;
     }
 
     private OptionData createFeatureOption() {
-        var option = new OptionData(
-                OptionType.STRING,
-                "feature",
-                "The feature to manage",
-                true);
+        var option = new OptionData(OptionType.STRING, "feature", "The feature to manage", true);
 
-        service.supportedFeatures().stream()
-                .sorted()
-                .forEach(feature -> option.addChoice(feature, feature));
+        service
+            .supportedFeatures()
+            .stream()
+            .sorted()
+            .forEach(feature -> option.addChoice(feature, feature));
 
         return option;
     }
@@ -89,9 +75,7 @@ public final class GuildFeatureCommand implements SlashCommand {
             case "list" -> listFeatures(event);
             case "enable" -> setFeatureEnabled(event, true);
             case "disable" -> setFeatureEnabled(event, false);
-            case null, default -> event.reply("Unknown features command.")
-                    .setEphemeral(true)
-                    .queue();
+            case null, default -> event.reply("Unknown features command.").setEphemeral(true).queue();
         }
     }
 
@@ -105,9 +89,7 @@ public final class GuildFeatureCommand implements SlashCommand {
         var supported = service.supportedFeatures();
 
         if (supported.isEmpty()) {
-            event.reply("No optional features are currently available.")
-                    .setEphemeral(true)
-                    .queue();
+            event.reply("No optional features are currently available.").setEphemeral(true).queue();
 
             return;
         }
@@ -117,23 +99,15 @@ public final class GuildFeatureCommand implements SlashCommand {
         deferredReply.send(event, () -> {
             var enabled = service.enabledFeatures(guildId);
 
-            return supported.stream()
-                    .sorted()
-                    .map(feature -> "- **" + feature + "**: "
-                            + (enabled.contains(feature)
-                                    ? "Enabled"
-                                    : "Disabled"))
-                    .collect(Collectors.joining(
-                            "\n",
-                            "**Server features**\n",
-                            ""));
+            return supported
+                .stream()
+                .sorted()
+                .map(feature -> "- **" + feature + "**: " + (enabled.contains(feature) ? "Enabled" : "Disabled"))
+                .collect(Collectors.joining("\n", "**Server features**\n", ""));
         });
     }
 
-    private void setFeatureEnabled(
-            SlashCommandInteractionEvent event,
-            boolean enabled) {
-
+    private void setFeatureEnabled(SlashCommandInteractionEvent event, boolean enabled) {
         var guild = GuildCommandChecks.requireGuildManager(event);
 
         if (guild.isEmpty()) {
@@ -143,9 +117,7 @@ public final class GuildFeatureCommand implements SlashCommand {
         var option = event.getOption("feature");
 
         if (option == null) {
-            event.reply("A feature must be specified.")
-                    .setEphemeral(true)
-                    .queue();
+            event.reply("A feature must be specified.").setEphemeral(true).queue();
 
             return;
         }
@@ -153,9 +125,7 @@ public final class GuildFeatureCommand implements SlashCommand {
         String feature = option.getAsString();
 
         if (!service.supportedFeatures().contains(feature)) {
-            event.reply("This feature is not supported.")
-                    .setEphemeral(true)
-                    .queue();
+            event.reply("This feature is not supported.").setEphemeral(true).queue();
 
             return;
         }
@@ -165,9 +135,7 @@ public final class GuildFeatureCommand implements SlashCommand {
         deferredReply.send(event, () -> {
             service.setEnabled(guildId, feature, enabled);
 
-            return "Feature **" + feature + "** has been "
-                    + (enabled ? "enabled" : "disabled")
-                    + ".";
+            return "Feature **" + feature + "** has been " + (enabled ? "enabled" : "disabled") + ".";
         });
     }
 }

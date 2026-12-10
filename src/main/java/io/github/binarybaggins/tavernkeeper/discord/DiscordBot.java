@@ -1,20 +1,17 @@
 package io.github.binarybaggins.tavernkeeper.discord;
 
-import java.time.Duration;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import java.util.Objects;
-
 import io.github.binarybaggins.tavernkeeper.config.BotConfig;
 import io.github.binarybaggins.tavernkeeper.discord.commands.CommandListener;
 import io.github.binarybaggins.tavernkeeper.discord.commands.CommandRegistry;
 import io.github.binarybaggins.tavernkeeper.features.guilds.GuildRepository;
 import io.github.binarybaggins.tavernkeeper.features.guilds.discord.GuildRegistrationListener;
 import io.github.binarybaggins.tavernkeeper.persistence.DatabaseTaskExecutor;
+import java.time.Duration;
+import java.util.Objects;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A Discord bot that manages the connection to the Discord API and handles
@@ -29,22 +26,21 @@ public final class DiscordBot implements AutoCloseable {
     private final JDA jda;
 
     public DiscordBot(
-            BotConfig config,
-            CommandRegistry registry,
-            GuildRepository guildRepository,
-            DatabaseTaskExecutor databaseExecutor) {
-
+        BotConfig config,
+        CommandRegistry registry,
+        GuildRepository guildRepository,
+        DatabaseTaskExecutor databaseExecutor
+    ) {
         this.registry = registry;
         this.guildRepository = Objects.requireNonNull(guildRepository);
 
         this.jda = JDABuilder.createLight(config.token())
-                .setEnableShutdownHook(false)
-                .addEventListeners(
-                        new CommandListener(registry),
-                        new GuildRegistrationListener(
-                                guildRepository,
-                                databaseExecutor))
-                .build();
+            .setEnableShutdownHook(false)
+            .addEventListeners(
+                new CommandListener(registry),
+                new GuildRegistrationListener(guildRepository, databaseExecutor)
+            )
+            .build();
     }
 
     /**
@@ -56,8 +52,7 @@ public final class DiscordBot implements AutoCloseable {
     public void awaitReady() throws InterruptedException {
         jda.awaitReady();
 
-        LOGGER.info("Connected to Discord as {}.",
-                jda.getSelfUser().getName());
+        LOGGER.info("Connected to Discord as {}.", jda.getSelfUser().getName());
 
         var guilds = jda.getGuilds();
         for (var guild : guilds) {

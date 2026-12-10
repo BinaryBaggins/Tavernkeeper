@@ -1,16 +1,14 @@
 package io.github.binarybaggins.tavernkeeper.features.guilds.persistence;
 
-import java.io.IOException;
-import java.nio.file.Path;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.binarybaggins.tavernkeeper.features.guilds.GuildRepository;
 import io.github.binarybaggins.tavernkeeper.persistence.Database;
-
-import static org.junit.jupiter.api.Assertions.*;
+import java.io.IOException;
+import java.nio.file.Path;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class JdbiGuildRepositoryTest {
 
@@ -24,8 +22,7 @@ class JdbiGuildRepositoryTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        var jdbi = Database.initialize(
-                tempDir.resolve("test.db"));
+        var jdbi = Database.initialize(tempDir.resolve("test.db"));
 
         repository = new JdbiGuildRepository(jdbi);
     }
@@ -53,9 +50,7 @@ class JdbiGuildRepositoryTest {
 
         assertDoesNotThrow(() -> repository.register(GUILD_ID));
 
-        assertEquals(
-                original,
-                repository.findById(GUILD_ID).orElseThrow());
+        assertEquals(original, repository.findById(GUILD_ID).orElseThrow());
     }
 
     @Test
@@ -63,12 +58,8 @@ class JdbiGuildRepositoryTest {
         repository.register(GUILD_ID);
         repository.register(OTHER_GUILD_ID);
 
-        assertEquals(
-                GUILD_ID,
-                repository.findById(GUILD_ID).orElseThrow().guildId());
+        assertEquals(GUILD_ID, repository.findById(GUILD_ID).orElseThrow().guildId());
 
-        assertEquals(
-                OTHER_GUILD_ID,
-                repository.findById(OTHER_GUILD_ID).orElseThrow().guildId());
+        assertEquals(OTHER_GUILD_ID, repository.findById(OTHER_GUILD_ID).orElseThrow().guildId());
     }
 }

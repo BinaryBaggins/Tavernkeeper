@@ -1,18 +1,17 @@
 package io.github.binarybaggins.tavernkeeper.features.guilds.discord;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 import io.github.binarybaggins.tavernkeeper.features.guilds.GuildRepository;
 import io.github.binarybaggins.tavernkeeper.persistence.DatabaseTaskExecutor;
 import net.dv8tion.jda.api.entities.Guild;
-import net.dv8tion.jda.api.events.guild.GuildJoinEvent;
 import net.dv8tion.jda.api.events.guild.GuildAvailableEvent;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import net.dv8tion.jda.api.events.guild.GuildJoinEvent;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 class GuildRegistrationListenerTest {
 
@@ -28,12 +27,11 @@ class GuildRegistrationListenerTest {
         repository = mock(GuildRepository.class);
         executor = mock(DatabaseTaskExecutor.class);
 
-        when(executor.tryExecute(any(Runnable.class)))
-                .thenAnswer(invocation -> {
-                    Runnable task = invocation.getArgument(0);
-                    task.run();
-                    return true;
-                });
+        when(executor.tryExecute(any(Runnable.class))).thenAnswer(invocation -> {
+            Runnable task = invocation.getArgument(0);
+            task.run();
+            return true;
+        });
 
         listener = new GuildRegistrationListener(repository, executor);
 
@@ -71,8 +69,7 @@ class GuildRegistrationListenerTest {
 
         when(event.getGuild()).thenReturn(guild);
 
-        doThrow(new IllegalStateException("Database failure"))
-                .when(repository).register(GUILD_ID);
+        doThrow(new IllegalStateException("Database failure")).when(repository).register(GUILD_ID);
 
         assertDoesNotThrow(() -> listener.onGuildJoin(event));
 
@@ -85,8 +82,7 @@ class GuildRegistrationListenerTest {
 
         when(event.getGuild()).thenReturn(guild);
 
-        when(executor.tryExecute(any(Runnable.class)))
-                .thenReturn(true);
+        when(executor.tryExecute(any(Runnable.class))).thenReturn(true);
 
         listener.onGuildJoin(event);
 
@@ -107,8 +103,7 @@ class GuildRegistrationListenerTest {
 
         when(event.getGuild()).thenReturn(guild);
 
-        when(executor.tryExecute(any(Runnable.class)))
-                .thenReturn(false);
+        when(executor.tryExecute(any(Runnable.class))).thenReturn(false);
 
         assertDoesNotThrow(() -> listener.onGuildJoin(event));
 
@@ -123,8 +118,7 @@ class GuildRegistrationListenerTest {
 
         when(event.getGuild()).thenReturn(guild);
 
-        when(executor.tryExecute(any(Runnable.class)))
-                .thenReturn(false);
+        when(executor.tryExecute(any(Runnable.class))).thenReturn(false);
 
         assertDoesNotThrow(() -> listener.onGuildAvailable(event));
 
@@ -132,5 +126,4 @@ class GuildRegistrationListenerTest {
 
         verifyNoInteractions(repository);
     }
-
 }

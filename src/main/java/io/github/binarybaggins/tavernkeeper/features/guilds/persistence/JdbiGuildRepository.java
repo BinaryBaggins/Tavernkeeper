@@ -1,13 +1,11 @@
 package io.github.binarybaggins.tavernkeeper.features.guilds.persistence;
 
-import java.time.Instant;
-import java.util.Optional;
-import java.util.Objects;
-
-import org.jdbi.v3.core.Jdbi;
-
-import io.github.binarybaggins.tavernkeeper.features.guilds.RegisteredGuild;
 import io.github.binarybaggins.tavernkeeper.features.guilds.GuildRepository;
+import io.github.binarybaggins.tavernkeeper.features.guilds.RegisteredGuild;
+import java.time.Instant;
+import java.util.Objects;
+import java.util.Optional;
+import org.jdbi.v3.core.Jdbi;
 
 /**
  * Jdbi implementation of the {@link GuildRepository} interface.
@@ -33,13 +31,18 @@ public final class JdbiGuildRepository implements GuildRepository {
      */
     @Override
     public void register(String guildId) {
-        jdbi.useHandle(handle -> handle.createUpdate("""
-                INSERT INTO guilds (guild_id)
-                VALUES (:guildId)
-                ON CONFLICT(guild_id) DO NOTHING
-                """)
+        jdbi.useHandle(handle ->
+            handle
+                .createUpdate(
+                    """
+                    INSERT INTO guilds (guild_id)
+                    VALUES (:guildId)
+                    ON CONFLICT(guild_id) DO NOTHING
+                    """
+                )
                 .bind("guildId", guildId)
-                .execute());
+                .execute()
+        );
     }
 
     /**
@@ -51,17 +54,22 @@ public final class JdbiGuildRepository implements GuildRepository {
      */
     @Override
     public Optional<RegisteredGuild> findById(String guildId) {
-        return jdbi.withHandle(handle -> handle.createQuery("""
-                SELECT guild_id,
-                       strftime('%Y-%m-%dT%H:%M:%SZ', created_at)
-                           AS created_at
-                FROM guilds
-                WHERE guild_id = :guildId
-                """)
+        return jdbi.withHandle(handle ->
+            handle
+                .createQuery(
+                    """
+                    SELECT guild_id,
+                           strftime('%Y-%m-%dT%H:%M:%SZ', created_at)
+                               AS created_at
+                    FROM guilds
+                    WHERE guild_id = :guildId
+                    """
+                )
                 .bind("guildId", guildId)
-                .map((rs, ctx) -> new RegisteredGuild(
-                        rs.getString("guild_id"),
-                        Instant.parse(rs.getString("created_at"))))
-                .findOne());
+                .map((rs, ctx) ->
+                    new RegisteredGuild(rs.getString("guild_id"), Instant.parse(rs.getString("created_at")))
+                )
+                .findOne()
+        );
     }
 }

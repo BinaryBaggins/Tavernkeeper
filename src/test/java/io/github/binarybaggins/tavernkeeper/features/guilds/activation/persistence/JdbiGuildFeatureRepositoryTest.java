@@ -1,19 +1,17 @@
 package io.github.binarybaggins.tavernkeeper.features.guilds.activation.persistence;
 
-import java.io.IOException;
-import java.nio.file.Path;
-import java.util.Set;
-
-import org.jdbi.v3.core.statement.UnableToExecuteStatementException;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.binarybaggins.tavernkeeper.features.guilds.activation.GuildFeatureRepository;
 import io.github.binarybaggins.tavernkeeper.features.guilds.persistence.JdbiGuildRepository;
 import io.github.binarybaggins.tavernkeeper.persistence.Database;
-
-import static org.junit.jupiter.api.Assertions.*;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Set;
+import org.jdbi.v3.core.statement.UnableToExecuteStatementException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class JdbiGuildFeatureRepositoryTest {
 
@@ -30,8 +28,7 @@ class JdbiGuildFeatureRepositoryTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        var jdbi = Database.initialize(
-                tempDir.resolve("test.db"));
+        var jdbi = Database.initialize(tempDir.resolve("test.db"));
 
         var guildRepository = new JdbiGuildRepository(jdbi);
 
@@ -43,17 +40,14 @@ class JdbiGuildFeatureRepositoryTest {
 
     @Test
     void shouldReturnEmptySetByDefault() {
-        assertTrue(
-                repository.findEnabledFeatures(GUILD_ID).isEmpty());
+        assertTrue(repository.findEnabledFeatures(GUILD_ID).isEmpty());
     }
 
     @Test
     void shouldEnableFeature() {
         repository.setEnabled(GUILD_ID, PROGRESSION, true);
 
-        assertEquals(
-                Set.of(PROGRESSION),
-                repository.findEnabledFeatures(GUILD_ID));
+        assertEquals(Set.of(PROGRESSION), repository.findEnabledFeatures(GUILD_ID));
     }
 
     @Test
@@ -61,8 +55,7 @@ class JdbiGuildFeatureRepositoryTest {
         repository.setEnabled(GUILD_ID, PROGRESSION, true);
         repository.setEnabled(GUILD_ID, PROGRESSION, false);
 
-        assertTrue(
-                repository.findEnabledFeatures(GUILD_ID).isEmpty());
+        assertTrue(repository.findEnabledFeatures(GUILD_ID).isEmpty());
     }
 
     @Test
@@ -70,9 +63,7 @@ class JdbiGuildFeatureRepositoryTest {
         repository.setEnabled(GUILD_ID, PROGRESSION, true);
         repository.setEnabled(GUILD_ID, PROGRESSION, true);
 
-        assertEquals(
-                Set.of(PROGRESSION),
-                repository.findEnabledFeatures(GUILD_ID));
+        assertEquals(Set.of(PROGRESSION), repository.findEnabledFeatures(GUILD_ID));
     }
 
     @Test
@@ -80,8 +71,7 @@ class JdbiGuildFeatureRepositoryTest {
         repository.setEnabled(GUILD_ID, PROGRESSION, false);
         repository.setEnabled(GUILD_ID, PROGRESSION, false);
 
-        assertTrue(
-                repository.findEnabledFeatures(GUILD_ID).isEmpty());
+        assertTrue(repository.findEnabledFeatures(GUILD_ID).isEmpty());
     }
 
     @Test
@@ -89,15 +79,11 @@ class JdbiGuildFeatureRepositoryTest {
         repository.setEnabled(GUILD_ID, PROGRESSION, true);
         repository.setEnabled(GUILD_ID, ECONOMY, true);
 
-        assertEquals(
-                Set.of(PROGRESSION, ECONOMY),
-                repository.findEnabledFeatures(GUILD_ID));
+        assertEquals(Set.of(PROGRESSION, ECONOMY), repository.findEnabledFeatures(GUILD_ID));
 
         repository.setEnabled(GUILD_ID, PROGRESSION, false);
 
-        assertEquals(
-                Set.of(ECONOMY),
-                repository.findEnabledFeatures(GUILD_ID));
+        assertEquals(Set.of(ECONOMY), repository.findEnabledFeatures(GUILD_ID));
     }
 
     @Test
@@ -105,13 +91,9 @@ class JdbiGuildFeatureRepositoryTest {
         repository.setEnabled(GUILD_ID, PROGRESSION, true);
         repository.setEnabled(OTHER_GUILD_ID, ECONOMY, true);
 
-        assertEquals(
-                Set.of(PROGRESSION),
-                repository.findEnabledFeatures(GUILD_ID));
+        assertEquals(Set.of(PROGRESSION), repository.findEnabledFeatures(GUILD_ID));
 
-        assertEquals(
-                Set.of(ECONOMY),
-                repository.findEnabledFeatures(OTHER_GUILD_ID));
+        assertEquals(Set.of(ECONOMY), repository.findEnabledFeatures(OTHER_GUILD_ID));
     }
 
     @Test
@@ -120,18 +102,13 @@ class JdbiGuildFeatureRepositoryTest {
 
         var enabled = repository.findEnabledFeatures(GUILD_ID);
 
-        assertThrows(
-                UnsupportedOperationException.class,
-                () -> enabled.add(ECONOMY));
+        assertThrows(UnsupportedOperationException.class, () -> enabled.add(ECONOMY));
     }
 
     @Test
     void shouldRejectUnregisteredGuild() {
-        assertThrows(
-                UnableToExecuteStatementException.class,
-                () -> repository.setEnabled(
-                        "111111111111111111",
-                        PROGRESSION,
-                        true));
+        assertThrows(UnableToExecuteStatementException.class, () ->
+            repository.setEnabled("111111111111111111", PROGRESSION, true)
+        );
     }
 }

@@ -8,7 +8,4 @@ import java.time.Instant;
  * @param guildId   the ID of the guild
  * @param createdAt the timestamp when the guild was registered
  */
-public record RegisteredGuild(String guildId,
-        Instant createdAt) {
-
-}
+public record RegisteredGuild(String guildId, Instant createdAt) {}
