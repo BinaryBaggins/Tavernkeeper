@@ -72,8 +72,8 @@ class GuildSettingsCommandTest {
 
             return null;
         })
-                .when(replyAction)
-                .queue(any());
+            .when(replyAction)
+            .queue(any());
     }
 
     @Test

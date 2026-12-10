@@ -26,8 +26,7 @@ public final class App {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(App.class);
 
-    private App() {
-    }
+    private App() {}
 
     public static void main(String[] args) {
         LOGGER.info("Starting Tavernkeeper...");
@@ -83,13 +82,14 @@ public final class App {
         }
 
         Runtime.getRuntime().addShutdownHook(
-                new Thread(() -> {
-                    try {
-                        databaseExecutor.close();
-                    } finally {
-                        bot.close();
-                    }
-                }, "tavernkeeper-shutdown"));
+            new Thread(() -> {
+                try {
+                    databaseExecutor.close();
+                } finally {
+                    bot.close();
+                }
+            }, "tavernkeeper-shutdown")
+        );
 
         try {
             bot.awaitReady();
