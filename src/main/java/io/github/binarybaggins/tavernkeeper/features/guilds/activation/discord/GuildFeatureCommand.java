@@ -21,14 +21,16 @@ import net.dv8tion.jda.api.interactions.commands.build.SubcommandData;
 public final class GuildFeatureCommand implements SlashCommand {
 
     private final GuildFeatureService service;
+    private final DeferredReply deferredReply;
 
     /**
      * Constructs a new GuildFeatureCommand with the specified service.
      *
      * @param service the guild feature service
      */
-    public GuildFeatureCommand(GuildFeatureService service) {
+    public GuildFeatureCommand(GuildFeatureService service, DeferredReply deferredReply) {
         this.service = Objects.requireNonNull(service);
+        this.deferredReply = Objects.requireNonNull(deferredReply);
     }
 
     /**
@@ -112,7 +114,7 @@ public final class GuildFeatureCommand implements SlashCommand {
 
         String guildId = guild.get().getId();
 
-        DeferredReply.send(event, () -> {
+        deferredReply.send(event, () -> {
             var enabled = service.enabledFeatures(guildId);
 
             return supported.stream()
@@ -160,7 +162,7 @@ public final class GuildFeatureCommand implements SlashCommand {
 
         String guildId = guild.get().getId();
 
-        DeferredReply.send(event, () -> {
+        deferredReply.send(event, () -> {
             service.setEnabled(guildId, feature, enabled);
 
             return "Feature **" + feature + "** has been "

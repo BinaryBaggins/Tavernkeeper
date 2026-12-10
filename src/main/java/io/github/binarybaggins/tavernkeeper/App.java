@@ -11,6 +11,7 @@ import io.github.binarybaggins.tavernkeeper.config.BotConfig;
 import io.github.binarybaggins.tavernkeeper.config.ConfigLoader;
 import io.github.binarybaggins.tavernkeeper.discord.DiscordBot;
 import io.github.binarybaggins.tavernkeeper.discord.commands.CommandRegistry;
+import io.github.binarybaggins.tavernkeeper.discord.commands.DeferredReply;
 import io.github.binarybaggins.tavernkeeper.discord.commands.PingCommand;
 import io.github.binarybaggins.tavernkeeper.features.guilds.GuildRepository;
 import io.github.binarybaggins.tavernkeeper.features.guilds.activation.GuildFeatureService;
@@ -21,6 +22,7 @@ import io.github.binarybaggins.tavernkeeper.features.guilds.settings.GuildSettin
 import io.github.binarybaggins.tavernkeeper.features.guilds.settings.discord.GuildSettingsCommand;
 import io.github.binarybaggins.tavernkeeper.features.guilds.settings.persistence.JdbiGuildSettingsRepository;
 import io.github.binarybaggins.tavernkeeper.persistence.Database;
+import io.github.binarybaggins.tavernkeeper.persistence.DatabaseTaskExecutor;
 
 public final class App {
     private static final Logger LOGGER = LoggerFactory.getLogger(App.class);
@@ -62,11 +64,23 @@ public final class App {
                 new JdbiGuildFeatureRepository(jdbi),
                 Set.of());
 
+        var databaseExecutor = new DatabaseTaskExecutor();
+        var deferredReply = new DeferredReply(databaseExecutor);
+
         var registry = new CommandRegistry();
 
-        registry.register(new PingCommand());
-        registry.register(new GuildSettingsCommand(guildSettingsService));
-        registry.register(new GuildFeatureCommand(guildFeatureService));
+        registry.register(
+                new PingCommand());
+
+        registry.register(
+                new GuildSettingsCommand(
+                        guildSettingsService,
+                        deferredReply));
+
+        registry.register(
+                new GuildFeatureCommand(
+                        guildFeatureService,
+                        deferredReply));
 
         final DiscordBot bot;
 
@@ -74,11 +88,19 @@ public final class App {
             bot = new DiscordBot(config, registry, guildRepository);
         } catch (RuntimeException e) {
             LOGGER.error("Failed to initialize Discord bot: {}", e.getClass().getSimpleName());
+            databaseExecutor.close();
             System.exit(1);
             return;
         }
 
-        Runtime.getRuntime().addShutdownHook(new Thread(bot::close, "tavernkeeper-shutdown"));
+        Runtime.getRuntime().addShutdownHook(
+                new Thread(() -> {
+                    try {
+                        databaseExecutor.close();
+                    } finally {
+                        bot.close();
+                    }
+                }, "tavernkeeper-shutdown"));
 
         try {
             bot.awaitReady();
