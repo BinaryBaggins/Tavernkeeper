@@ -1,8 +1,11 @@
 package io.github.binarybaggins.tavernkeeper.features.guilds.activation;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
+import io.github.binarybaggins.tavernkeeper.features.guilds.GuildRepository;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -20,13 +23,15 @@ class GuildFeatureServiceTest {
     private static final String UNKNOWN = "unknown";
 
     private GuildFeatureRepository repository;
+    private GuildRepository guildRepository;
     private GuildFeatureService service;
 
     @BeforeEach
     void setUp() {
         repository = mock(GuildFeatureRepository.class);
 
-        service = new GuildFeatureService(repository, Set.of(PROGRESSION, ECONOMY));
+        guildRepository = mock(GuildRepository.class);
+        service = new GuildFeatureService(repository, guildRepository, Set.of(PROGRESSION, ECONOMY));
     }
 
     @Test
@@ -169,5 +174,51 @@ class GuildFeatureServiceTest {
         } finally {
             executor.shutdownNow();
         }
+    }
+
+    @Test
+    void shouldRegisterGuildBeforeWritingFeatureState() {
+        when(repository.findEnabledFeatures(GUILD_ID)).thenReturn(Set.of());
+
+        service.setEnabled(GUILD_ID, PROGRESSION, true);
+
+        var order = inOrder(guildRepository, repository);
+
+        order.verify(guildRepository).register(GUILD_ID);
+        order.verify(repository).findEnabledFeatures(GUILD_ID);
+        order.verify(repository).setEnabled(GUILD_ID, PROGRESSION, true);
+    }
+
+    @Test
+    void shouldAbortWriteWhenGuildRegistrationFails() {
+        doThrow(new IllegalStateException("Registration failed")).when(guildRepository).register(GUILD_ID);
+
+        assertThrows(IllegalStateException.class, () -> service.setEnabled(GUILD_ID, PROGRESSION, true));
+
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void shouldPreserveCacheWhenGuildRegistrationFails() {
+        when(repository.findEnabledFeatures(GUILD_ID)).thenReturn(Set.of(PROGRESSION));
+
+        service.enabledFeatures(GUILD_ID);
+
+        doThrow(new IllegalStateException("Registration failed")).when(guildRepository).register(GUILD_ID);
+
+        assertThrows(IllegalStateException.class, () -> service.setEnabled(GUILD_ID, PROGRESSION, false));
+
+        assertTrue(service.isEnabled(GUILD_ID, PROGRESSION));
+
+        verify(repository, never()).setEnabled(anyString(), anyString(), anyBoolean());
+
+        verify(repository, times(1)).findEnabledFeatures(GUILD_ID);
+    }
+
+    @Test
+    void shouldNotRegisterGuildForUnsupportedFeature() {
+        assertThrows(IllegalArgumentException.class, () -> service.setEnabled(GUILD_ID, UNKNOWN, true));
+
+        verifyNoInteractions(guildRepository, repository);
     }
 }

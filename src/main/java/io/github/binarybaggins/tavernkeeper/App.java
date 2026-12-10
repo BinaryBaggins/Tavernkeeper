@@ -22,6 +22,9 @@ import org.jdbi.v3.core.Jdbi;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * The main entry point for the Tavernkeeper application.
+ */
 public final class App {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(App.class);
@@ -55,9 +58,13 @@ public final class App {
 
         GuildRepository guildRepository = new JdbiGuildRepository(jdbi);
 
-        var guildSettingsService = new GuildSettingsService(new JdbiGuildSettingsRepository(jdbi));
+        var guildSettingsService = new GuildSettingsService(new JdbiGuildSettingsRepository(jdbi), guildRepository);
 
-        var guildFeatureService = new GuildFeatureService(new JdbiGuildFeatureRepository(jdbi), Set.of());
+        var guildFeatureService = new GuildFeatureService(
+            new JdbiGuildFeatureRepository(jdbi),
+            guildRepository,
+            Set.of()
+        );
 
         var databaseExecutor = new DatabaseTaskExecutor();
         var deferredReply = new DeferredReply(databaseExecutor);
@@ -94,7 +101,11 @@ public final class App {
         try {
             bot.awaitReady();
             LOGGER.info("Discord bot is ready.");
+
             bot.awaitShutdown();
+
+            LOGGER.info("Discord connection terminated.");
+            System.exit(0);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             System.exit(1);
