@@ -134,6 +134,12 @@ Tavernkeeper follows a modular monolith architecture:
 - During graceful shutdown, the database executor drains
   accepted tasks before the Discord connection is closed,
   subject to a shutdown timeout.
+- Guild registrations are periodically reconciled every five
+  minutes to recover missed or failed registrations.
+- Configuration mutations ensure guild registration before
+  persisting dependent data.
+- Independent termination of the Discord connection initiates
+  JVM shutdown and database executor cleanup.
 
 ## Testing
 
