@@ -55,9 +55,13 @@ public final class App {
 
         GuildRepository guildRepository = new JdbiGuildRepository(jdbi);
 
-        var guildSettingsService = new GuildSettingsService(new JdbiGuildSettingsRepository(jdbi));
+        var guildSettingsService = new GuildSettingsService(new JdbiGuildSettingsRepository(jdbi), guildRepository);
 
-        var guildFeatureService = new GuildFeatureService(new JdbiGuildFeatureRepository(jdbi), Set.of());
+        var guildFeatureService = new GuildFeatureService(
+            new JdbiGuildFeatureRepository(jdbi),
+            guildRepository,
+            Set.of()
+        );
 
         var databaseExecutor = new DatabaseTaskExecutor();
         var deferredReply = new DeferredReply(databaseExecutor);

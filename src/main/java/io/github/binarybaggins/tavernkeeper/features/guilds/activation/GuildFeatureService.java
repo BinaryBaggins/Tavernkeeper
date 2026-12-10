@@ -1,5 +1,6 @@
 package io.github.binarybaggins.tavernkeeper.features.guilds.activation;
 
+import io.github.binarybaggins.tavernkeeper.features.guilds.GuildRepository;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -13,6 +14,7 @@ public final class GuildFeatureService {
 
     private final GuildFeatureRepository repository;
     private final Set<String> supportedFeatures;
+    private final GuildRepository guildRepository;
 
     private final ConcurrentMap<String, Set<String>> cache = new ConcurrentHashMap<>();
 
@@ -23,8 +25,13 @@ public final class GuildFeatureService {
      *                          must not be null
      * @param supportedFeatures the set of supported feature keys, must not be null
      */
-    public GuildFeatureService(GuildFeatureRepository repository, Set<String> supportedFeatures) {
+    public GuildFeatureService(
+        GuildFeatureRepository repository,
+        GuildRepository guildRepository,
+        Set<String> supportedFeatures
+    ) {
         this.repository = Objects.requireNonNull(repository);
+        this.guildRepository = Objects.requireNonNull(guildRepository);
         this.supportedFeatures = Set.copyOf(supportedFeatures);
     }
 
@@ -61,7 +68,7 @@ public final class GuildFeatureService {
     }
 
     /**
-     * Sets the enabled state of a specific feature for the specified guild.
+     * Enables or disables a specific feature for the specified guild.
      *
      * @param guildId    the ID of the guild, must not be null
      * @param featureKey the feature key, must be supported
@@ -71,6 +78,8 @@ public final class GuildFeatureService {
         requireSupportedFeature(featureKey);
 
         cache.compute(guildId, (id, current) -> {
+            guildRepository.register(id);
+
             var updated = new HashSet<>(current != null ? current : loadEnabledFeatures(id));
 
             if (enabled) {

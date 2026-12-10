@@ -1,8 +1,10 @@
 package io.github.binarybaggins.tavernkeeper.features.guilds.settings;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import io.github.binarybaggins.tavernkeeper.features.guilds.GuildRepository;
 import java.util.Locale;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,12 +15,14 @@ class GuildSettingsServiceTest {
     private static final String GUILD_ID = "123456789012345678";
 
     private GuildSettingsRepository repository;
+    private GuildRepository guildRepository;
     private GuildSettingsService service;
 
     @BeforeEach
     void setUp() {
         repository = mock(GuildSettingsRepository.class);
-        service = new GuildSettingsService(repository);
+        guildRepository = mock(GuildRepository.class);
+        service = new GuildSettingsService(repository, guildRepository);
     }
 
     @Test
@@ -64,5 +68,31 @@ class GuildSettingsServiceTest {
     void shouldExposeSupportedLocales() {
         assertTrue(service.supportedLocales().contains(Locale.ENGLISH));
         assertFalse(service.supportedLocales().contains(Locale.JAPANESE));
+    }
+
+    @Test
+    void shouldRegisterGuildBeforeSavingSettings() {
+        service.setLocale(GUILD_ID, Locale.ENGLISH);
+
+        var order = inOrder(guildRepository, repository);
+
+        order.verify(guildRepository).register(GUILD_ID);
+        order.verify(repository).save(new GuildSettings(GUILD_ID, Locale.ENGLISH));
+    }
+
+    @Test
+    void shouldAbortWriteWhenGuildRegistrationFails() {
+        doThrow(new IllegalStateException("Registration failed")).when(guildRepository).register(GUILD_ID);
+
+        assertThrows(IllegalStateException.class, () -> service.setLocale(GUILD_ID, Locale.ENGLISH));
+
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void shouldNotRegisterGuildForUnsupportedLocale() {
+        assertThrows(IllegalArgumentException.class, () -> service.setLocale(GUILD_ID, Locale.JAPANESE));
+
+        verifyNoInteractions(guildRepository, repository);
     }
 }
