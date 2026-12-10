@@ -1,27 +1,40 @@
 version: 2
 
 updates:
-  - package-ecosystem: "maven"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: "deps"
-    groups:
-      junit:
-        patterns:
-          - "org.junit*"
-      maven-plugins:
-        patterns:
-          - "org.apache.maven.plugins:*"
+    - package-ecosystem: "maven"
+      directory: "/"
+      schedule:
+          interval: "weekly"
+          day: "monday"
+      open-pull-requests-limit: 5
+      commit-message:
+          prefix: "deps"
+      groups:
+          junit:
+              patterns:
+                  - "org.junit*"
+          maven-plugins:
+              patterns:
+                  - "org.apache.maven.plugins:*"
 
-  - package-ecosystem: "github-actions"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    open-pull-requests-limit: 3
-    commit-message:
-      prefix: "ci"
+    - package-ecosystem: "github-actions"
+      directory: "/"
+      schedule:
+          interval: "weekly"
+          day: "monday"
+      open-pull-requests-limit: 3
+      commit-message:
+          prefix: "ci"
+
+    - package-ecosystem: "npm"
+      directory: "/"
+      schedule:
+          interval: "weekly"
+          day: "monday"
+      open-pull-requests-limit: 3
+      commit-message:
+          prefix: "deps"
+      groups:
+          formatting:
+              patterns:
+                  - "prettier*"
