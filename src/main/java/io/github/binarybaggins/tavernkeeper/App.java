@@ -94,7 +94,11 @@ public final class App {
         try {
             bot.awaitReady();
             LOGGER.info("Discord bot is ready.");
+
             bot.awaitShutdown();
+
+            LOGGER.info("Discord connection terminated.");
+            System.exit(0);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             System.exit(1);
