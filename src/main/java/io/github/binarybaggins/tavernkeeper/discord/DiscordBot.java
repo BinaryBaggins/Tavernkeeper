@@ -3,6 +3,7 @@ package io.github.binarybaggins.tavernkeeper.discord;
 import io.github.binarybaggins.tavernkeeper.config.BotConfig;
 import io.github.binarybaggins.tavernkeeper.discord.commands.CommandListener;
 import io.github.binarybaggins.tavernkeeper.discord.commands.CommandRegistry;
+import io.github.binarybaggins.tavernkeeper.features.guilds.GuildRegistrationReconciler;
 import io.github.binarybaggins.tavernkeeper.features.guilds.GuildRepository;
 import io.github.binarybaggins.tavernkeeper.features.guilds.discord.GuildRegistrationListener;
 import io.github.binarybaggins.tavernkeeper.persistence.DatabaseTaskExecutor;
@@ -10,6 +11,7 @@ import java.time.Duration;
 import java.util.Objects;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
+import net.dv8tion.jda.api.entities.Guild;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,10 +22,12 @@ import org.slf4j.LoggerFactory;
 public final class DiscordBot implements AutoCloseable {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DiscordBot.class);
+    private static final Duration RECONCILIATION_INTERVAL = Duration.ofMinutes(5);
 
     private final CommandRegistry registry;
     private final GuildRepository guildRepository;
     private final JDA jda;
+    private final GuildRegistrationReconciler guildReconciler;
 
     public DiscordBot(
         BotConfig config,
@@ -33,6 +37,7 @@ public final class DiscordBot implements AutoCloseable {
     ) {
         this.registry = registry;
         this.guildRepository = Objects.requireNonNull(guildRepository);
+        this.guildReconciler = new GuildRegistrationReconciler(guildRepository, databaseExecutor);
 
         this.jda = JDABuilder.createLight(config.token())
             .setEnableShutdownHook(false)
@@ -65,13 +70,18 @@ public final class DiscordBot implements AutoCloseable {
     }
 
     /**
-     * Waits for the bot to be fully shut down.
+     * Waits for the bot to shut down while periodically reconciling
+     * guild registrations.
      *
-     * @throws InterruptedException if the current thread is interrupted while
-     *                              waiting
+     * @throws InterruptedException if the current thread is interrupted
+     *                              while waiting
      */
     public void awaitShutdown() throws InterruptedException {
-        jda.awaitShutdown();
+        while (!jda.awaitShutdown(RECONCILIATION_INTERVAL)) {
+            var guildIds = jda.getGuilds().stream().map(Guild::getId).toList();
+
+            guildReconciler.reconcile(guildIds);
+        }
     }
 
     /**
