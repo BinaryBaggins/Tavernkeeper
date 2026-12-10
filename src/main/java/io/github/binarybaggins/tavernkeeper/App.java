@@ -22,6 +22,9 @@ import org.jdbi.v3.core.Jdbi;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * The main entry point for the Tavernkeeper application.
+ */
 public final class App {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(App.class);

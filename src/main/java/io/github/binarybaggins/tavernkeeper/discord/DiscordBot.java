@@ -29,6 +29,15 @@ public final class DiscordBot implements AutoCloseable {
     private final JDA jda;
     private final GuildRegistrationReconciler guildReconciler;
 
+    /**
+     * Constructs a new DiscordBot with the given configuration, command registry,
+     * guild repository, and database executor.
+     *
+     * @param config           the bot configuration, must not be null
+     * @param registry         the command registry, must not be null
+     * @param guildRepository  the guild repository, must not be null
+     * @param databaseExecutor the database task executor, must not be null
+     */
     public DiscordBot(
         BotConfig config,
         CommandRegistry registry,

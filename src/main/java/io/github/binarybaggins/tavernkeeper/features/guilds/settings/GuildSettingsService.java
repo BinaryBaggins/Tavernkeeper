@@ -16,9 +16,10 @@ public final class GuildSettingsService {
     private final GuildRepository guildRepository;
 
     /**
-     * Constructs a new GuildSettingsService with the given repository.
+     * Constructs a new GuildSettingsService with the given repositories.
      *
-     * @param repository the GuildSettingsRepository, must not be null
+     * @param guildSettingsRepository the GuildSettingsRepository, must not be null
+     * @param guildRepository         the GuildRepository, must not be null
      */
     public GuildSettingsService(GuildSettingsRepository guildSettingsRepository, GuildRepository guildRepository) {
         this.guildSettingsRepository = Objects.requireNonNull(guildSettingsRepository);
