@@ -85,7 +85,7 @@ public final class App {
         final DiscordBot bot;
 
         try {
-            bot = new DiscordBot(config, registry, guildRepository);
+            bot = new DiscordBot(config, registry, guildRepository, databaseExecutor);
         } catch (RuntimeException e) {
             LOGGER.error("Failed to initialize Discord bot: {}", e.getClass().getSimpleName());
             databaseExecutor.close();

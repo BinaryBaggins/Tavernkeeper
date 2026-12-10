@@ -12,6 +12,7 @@ import io.github.binarybaggins.tavernkeeper.discord.commands.CommandListener;
 import io.github.binarybaggins.tavernkeeper.discord.commands.CommandRegistry;
 import io.github.binarybaggins.tavernkeeper.features.guilds.GuildRepository;
 import io.github.binarybaggins.tavernkeeper.features.guilds.discord.GuildRegistrationListener;
+import io.github.binarybaggins.tavernkeeper.persistence.DatabaseTaskExecutor;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 
@@ -27,20 +28,22 @@ public final class DiscordBot implements AutoCloseable {
     private final GuildRepository guildRepository;
     private final JDA jda;
 
-    /**
-     * Creates a new Discord bot instance.
-     *
-     * @param config   the bot configuration
-     * @param registry the command registry
-     */
-    public DiscordBot(BotConfig config, CommandRegistry registry, GuildRepository guildRepository) {
+    public DiscordBot(
+            BotConfig config,
+            CommandRegistry registry,
+            GuildRepository guildRepository,
+            DatabaseTaskExecutor databaseExecutor) {
+
         this.registry = registry;
         this.guildRepository = Objects.requireNonNull(guildRepository);
+
         this.jda = JDABuilder.createLight(config.token())
                 .setEnableShutdownHook(false)
                 .addEventListeners(
                         new CommandListener(registry),
-                        new GuildRegistrationListener(guildRepository))
+                        new GuildRegistrationListener(
+                                guildRepository,
+                                databaseExecutor))
                 .build();
     }
 
