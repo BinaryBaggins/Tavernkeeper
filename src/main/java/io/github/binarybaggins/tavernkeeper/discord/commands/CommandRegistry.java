@@ -48,7 +48,10 @@ public final class CommandRegistry {
     }
 
     /**
-     * Synchronizes the registered slash commands with the given JDA instance.
+     * Synchronizes the registered slash commands with Discord.
+     *
+     * This method blocks until synchronization completes and must
+     * not be called from a JDA event-processing thread.
      *
      * @param jda the JDA instance to synchronize commands with
      */
@@ -57,14 +60,13 @@ public final class CommandRegistry {
                 .map(SlashCommand::definition)
                 .toList();
 
-        jda.updateCommands()
+        var registered = jda.updateCommands()
                 .addCommands(definitions)
-                .queue(
-                        registered -> LOGGER.info(
-                                "Synchronized {} slash commands.",
-                                registered.size()),
-                        error -> LOGGER.error(
-                                "Command synchronization failed.",
-                                error));
+                .complete();
+
+        LOGGER.info(
+                "Synchronized {} slash commands.",
+                registered.size());
     }
+
 }
