@@ -1,5 +1,6 @@
 package io.github.binarybaggins.tavernkeeper.features.guilds.settings;
 
+import io.github.binarybaggins.tavernkeeper.features.guilds.GuildRepository;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
@@ -11,15 +12,18 @@ public final class GuildSettingsService {
 
     private static final Set<Locale> SUPPORTED_LOCALES = Set.of(Locale.ENGLISH);
 
-    private final GuildSettingsRepository repository;
+    private final GuildSettingsRepository guildSettingsRepository;
+    private final GuildRepository guildRepository;
 
     /**
-     * Constructs a new GuildSettingsService with the given repository.
+     * Constructs a new GuildSettingsService with the given repositories.
      *
-     * @param repository the GuildSettingsRepository, must not be null
+     * @param guildSettingsRepository the GuildSettingsRepository, must not be null
+     * @param guildRepository         the GuildRepository, must not be null
      */
-    public GuildSettingsService(GuildSettingsRepository repository) {
-        this.repository = Objects.requireNonNull(repository);
+    public GuildSettingsService(GuildSettingsRepository guildSettingsRepository, GuildRepository guildRepository) {
+        this.guildSettingsRepository = Objects.requireNonNull(guildSettingsRepository);
+        this.guildRepository = Objects.requireNonNull(guildRepository);
     }
 
     /**
@@ -29,7 +33,7 @@ public final class GuildSettingsService {
      * @return the GuildSettings for the guild, never null
      */
     public GuildSettings getSettings(String guildId) {
-        return repository.findByGuildId(guildId).orElseGet(() -> GuildSettings.defaults(guildId));
+        return guildSettingsRepository.findByGuildId(guildId).orElseGet(() -> GuildSettings.defaults(guildId));
     }
 
     /**
@@ -45,8 +49,9 @@ public final class GuildSettingsService {
         if (!SUPPORTED_LOCALES.contains(locale)) {
             throw new IllegalArgumentException("Unsupported locale: " + locale.toLanguageTag());
         }
-
-        repository.save(new GuildSettings(guildId, locale));
+        var settings = new GuildSettings(guildId, locale);
+        guildRepository.register(guildId);
+        guildSettingsRepository.save(settings);
     }
 
     /**
