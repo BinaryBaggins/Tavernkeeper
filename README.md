@@ -141,6 +141,31 @@ Tavernkeeper follows a modular monolith architecture:
 - Independent termination of the Discord connection initiates
   JVM shutdown and database executor cleanup.
 
+#### Progression domain
+
+The progression domain defines the mechanics of experience
+acquisition and levelling independently of Discord and persistence.
+
+- Levels follow the cumulative experience curve `XP(L) = L³ + 99L`,
+  starting at level zero.
+- Level thresholds and experience calculations use overflow-safe
+  integer arithmetic.
+- Default message experience ranges from 15 to 25 XP, with a
+  per-member, per-guild cooldown of 60 seconds.
+- Experience modifiers stack additively, with individual modifiers
+  ranging from -100% to +900%.
+- Channel modifiers follow hierarchical inheritance, with the
+  nearest explicitly configured modifier taking precedence.
+- Applicable role modifiers are combined additively.
+- Channel and role exclusions override experience modifiers.
+- Cooldown eligibility is determined using message creation
+  timestamps and the last successful activity award.
+- Weekly, monthly, yearly and custom leaderboard periods use UTC
+  calendar dates with inclusive starts and exclusive ends.
+
+The progression domain is implemented and tested, but is not yet
+integrated with persistence or Discord activity processing.
+
 ## Testing
 
 ```powershell
