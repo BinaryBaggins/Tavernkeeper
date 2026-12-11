@@ -14,17 +14,27 @@ public final class ProgressionRuleResolver {
 
     /**
      * Represents the resolved experience acquisition rules.
-     *
      */
     public record Resolution(boolean excluded, List<Integer> modifiers) {
         /**
          * Constructs and validates a resolution.
          *
-         * @param excluded whether the resolved rules indicate exclusion from experience acquisition
-         * @param modifiers the list of resolved experience modifier percentages, if applicable
+         * @param excluded whether experience acquisition is prohibited
+         * @param modifiers the resolved experience modifier percentages
+         * @throws NullPointerException if modifiers or any element is null
+         * @throws IllegalArgumentException if a modifier is invalid or
+         *                                  an excluded resolution contains modifiers
          */
         public Resolution {
             modifiers = List.copyOf(modifiers);
+
+            if (excluded && !modifiers.isEmpty()) {
+                throw new IllegalArgumentException("An excluded resolution must not contain modifiers.");
+            }
+
+            for (int modifier : modifiers) {
+                ExperienceModifiers.validateModifier(modifier);
+            }
         }
     }
 

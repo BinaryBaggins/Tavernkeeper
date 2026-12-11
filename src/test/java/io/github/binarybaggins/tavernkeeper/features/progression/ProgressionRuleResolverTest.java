@@ -250,4 +250,27 @@ class ProgressionRuleResolverTest {
     private static ProgressionRoleRule roleRule(String roleId, boolean excluded, Integer modifier) {
         return new ProgressionRoleRule(GUILD_ID, roleId, excluded, modifier);
     }
+
+    @Test
+    void shouldRejectModifiersForExcludedResolution() {
+        assertThrows(IllegalArgumentException.class, () -> new ProgressionRuleResolver.Resolution(true, List.of(50)));
+    }
+
+    @Test
+    void shouldRejectInvalidResolutionModifiers() {
+        assertThrows(IllegalArgumentException.class, () -> new ProgressionRuleResolver.Resolution(false, List.of(901)));
+
+        assertThrows(IllegalArgumentException.class, () ->
+            new ProgressionRuleResolver.Resolution(false, List.of(-101))
+        );
+    }
+
+    @Test
+    void shouldRejectNullResolutionModifiers() {
+        assertThrows(NullPointerException.class, () -> new ProgressionRuleResolver.Resolution(false, null));
+
+        assertThrows(NullPointerException.class, () ->
+            new ProgressionRuleResolver.Resolution(false, java.util.Arrays.asList(50, null))
+        );
+    }
 }

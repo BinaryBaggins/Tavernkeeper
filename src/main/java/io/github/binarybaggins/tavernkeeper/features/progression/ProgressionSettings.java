@@ -21,18 +21,19 @@ public record ProgressionSettings(
      * Constructs and validates progression settings.
      *
      * @param guildId the ID of the guild
-     * @param minMessageExperience the minimum experience awarded per message
-     * @param maxMessageExperience the maximum experience awarded per message
-     * @param cooldownSeconds the cooldown period between experience awards
+     * @param minMessageExperience the minimum base experience per message
+     * @param maxMessageExperience the maximum base experience per message
+     * @param cooldownSeconds the cooldown duration between activity awards
      * @param notificationMode the mode for level-up notifications
      * @param notificationChannelId the ID of the notification channel, if applicable
      * @throws NullPointerException if guildId or notificationMode is null
-     * @throws IllegalArgumentException if minMessageExperience is not positive, maxMessageExperience is less than minMessageExperience,
-     * cooldownSeconds is negative, or notificationChannelId is invalid for the given notificationMode
-     * @throws IllegalArgumentException if notificationMode is DESIGNATED_CHANNEL and notificationChannelId is null or blank
-     * @throws IllegalArgumentException if notificationMode is not DESIGNATED_CHANNEL and notificationChannelId is not null
-     *
+     * @throws IllegalArgumentException if the guild ID is blank,
+     *                                  the minimum experience is not positive,
+     *                                  the maximum experience is below the minimum,
+     *                                  the cooldown is negative, or the notification
+     *                                  channel ID is inconsistent with the notification mode
      */
+
     public ProgressionSettings {
         Objects.requireNonNull(guildId, "Guild ID must not be null.");
         Objects.requireNonNull(notificationMode, "Notification mode must not be null.");

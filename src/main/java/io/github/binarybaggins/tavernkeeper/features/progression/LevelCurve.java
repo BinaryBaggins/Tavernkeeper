@@ -1,5 +1,7 @@
 package io.github.binarybaggins.tavernkeeper.features.progression;
 
+import java.util.OptionalLong;
+
 /**
  * Defines the universal progression curve used by Tavernkeeper.
  *
@@ -63,16 +65,23 @@ public final class LevelCurve {
     }
 
     /**
-     * Returns the remaining XP required to reach the next level.
+     * Returns the remaining experience required to reach the next level.
      *
-     * @throws ArithmeticException if the next level cannot be represented
-     *                             within long XP capacity
+     * @param totalXp the accumulated experience
+     * @return the remaining experience, or an empty OptionalLong if the
+     *         next level exceeds the representable experience capacity
      * @throws IllegalArgumentException if total XP is negative
      */
-    public static long experienceToNextLevel(long totalXp) {
+    public static OptionalLong experienceToNextLevel(long totalXp) {
         long level = levelForExperience(totalXp);
 
-        return experienceForLevel(level + 1) - totalXp;
+        try {
+            long nextThreshold = experienceForLevel(level + 1);
+
+            return OptionalLong.of(nextThreshold - totalXp);
+        } catch (ArithmeticException e) {
+            return OptionalLong.empty();
+        }
     }
 
     private static boolean isReachable(long level, long totalXp) {

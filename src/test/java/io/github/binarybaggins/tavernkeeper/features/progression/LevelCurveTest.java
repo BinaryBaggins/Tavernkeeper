@@ -2,6 +2,7 @@ package io.github.binarybaggins.tavernkeeper.features.progression;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.OptionalLong;
 import org.junit.jupiter.api.Test;
 
 class LevelCurveTest {
@@ -34,17 +35,40 @@ class LevelCurveTest {
     @Test
     void shouldCalculateProgressBetweenLevels() {
         assertEquals(12L, LevelCurve.levelForExperience(3_020));
-        assertEquals(464L, LevelCurve.experienceToNextLevel(3_020));
+
+        assertEquals(OptionalLong.of(464L), LevelCurve.experienceToNextLevel(3_020));
     }
 
     @Test
     void shouldStartAtLevelZero() {
         assertEquals(0L, LevelCurve.levelForExperience(0));
-        assertEquals(100L, LevelCurve.experienceToNextLevel(0));
+
+        assertEquals(OptionalLong.of(100L), LevelCurve.experienceToNextLevel(0));
+
         assertEquals(0L, LevelCurve.levelForExperience(99));
-        assertEquals(1L, LevelCurve.experienceToNextLevel(99));
+
+        assertEquals(OptionalLong.of(1L), LevelCurve.experienceToNextLevel(99));
+
         assertEquals(1L, LevelCurve.levelForExperience(100));
-        assertEquals(106L, LevelCurve.experienceToNextLevel(100));
+
+        assertEquals(OptionalLong.of(106L), LevelCurve.experienceToNextLevel(100));
+    }
+
+    @Test
+    void shouldReturnEmptyWhenNextLevelExceedsExperienceCapacity() {
+        long maximumLevel = 2_097_151L;
+        long threshold = LevelCurve.experienceForLevel(maximumLevel);
+
+        assertEquals(OptionalLong.empty(), LevelCurve.experienceToNextLevel(threshold));
+
+        assertEquals(OptionalLong.empty(), LevelCurve.experienceToNextLevel(Long.MAX_VALUE));
+    }
+
+    @Test
+    void shouldCalculateRemainingExperienceBeforeMaximumLevel() {
+        long threshold = LevelCurve.experienceForLevel(2_097_151L);
+
+        assertEquals(OptionalLong.of(1L), LevelCurve.experienceToNextLevel(threshold - 1));
     }
 
     @Test
@@ -74,10 +98,5 @@ class LevelCurveTest {
         assertEquals(maximumLevel, LevelCurve.levelForExperience(threshold));
 
         assertEquals(maximumLevel, LevelCurve.levelForExperience(Long.MAX_VALUE));
-    }
-
-    @Test
-    void shouldRejectNextLevelBeyondExperienceCapacity() {
-        assertThrows(ArithmeticException.class, () -> LevelCurve.experienceToNextLevel(Long.MAX_VALUE));
     }
 }
