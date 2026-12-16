@@ -38,9 +38,10 @@
 
     <jacoco.plugin.version>0.8.16</jacoco.plugin.version>
     <maven-enforcer.plugin.version>3.7.0</maven-enforcer.plugin.version>
-    <jacoco.version>0.8.16</jacoco.version>
     <error-prone.version>2.54.0</error-prone.version>
     <spotbugs.plugin.version>4.10.5.0</spotbugs.plugin.version>
+    <pitest-maven.plugin.version>1.31.0</pitest-maven.plugin.version>
+    <pitest-junit5-plugin.version>1.2.3</pitest-junit5-plugin.version>
 
     <!-- Test instrumentation -->
     <jacoco.argLine></jacoco.argLine>
@@ -270,5 +271,43 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <profile>
+      <id>mutation</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.pitest</groupId>
+            <artifactId>pitest-maven</artifactId>
+            <version>${pitest-maven.plugin.version}</version>
+
+            <dependencies>
+              <dependency>
+                <groupId>org.pitest</groupId>
+                <artifactId>pitest-junit5-plugin</artifactId>
+                <version>${pitest-junit5-plugin.version}</version>
+              </dependency>
+            </dependencies>
+
+            <configuration>
+              <parseSurefireArgLine>false</parseSurefireArgLine>
+              <jvmArgs>
+                <jvmArg>--enable-native-access=ALL-UNNAMED</jvmArg>
+                <jvmArg>-javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar</jvmArg>
+              </jvmArgs>
+              <threads>2</threads>
+              <mutationThreshold>80</mutationThreshold>
+              <testStrengthThreshold>90</testStrengthThreshold>
+              <outputFormats>
+                <param>HTML</param>
+                <param>XML</param>
+              </outputFormats>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 
 </project>

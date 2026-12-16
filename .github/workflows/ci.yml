@@ -67,3 +67,33 @@ jobs:
 
             - name: Check formatting
               run: npm run format:check
+
+    mutation:
+        name: Mutation Testing
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Set up Java 25
+              uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+              with:
+                  distribution: temurin
+                  java-version: "25"
+                  cache: maven
+
+            - name: Run mutation testing
+              run: mvn --batch-mode --no-transfer-progress -Pmutation clean test-compile pitest:mutationCoverage
+
+            - name: Upload mutation report
+              if: always()
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: pitest-report
+                  path: target/pit-reports/
+                  retention-days: 30
+                  if-no-files-found: warn
