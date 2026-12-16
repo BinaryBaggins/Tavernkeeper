@@ -36,6 +36,15 @@ jobs:
             - name: Build and test
               run: mvn --batch-mode --no-transfer-progress clean verify
 
+            - name: Upload coverage report
+              if: always()
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: jacoco-coverage
+                  path: target/site/jacoco/
+                  retention-days: 30
+                  if-no-files-found: warn
+
     format:
         name: Formatting
         runs-on: ubuntu-latest
