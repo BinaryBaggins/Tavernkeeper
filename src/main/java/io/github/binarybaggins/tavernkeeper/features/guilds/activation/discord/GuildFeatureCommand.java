@@ -1,5 +1,6 @@
 package io.github.binarybaggins.tavernkeeper.features.guilds.activation.discord;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.binarybaggins.tavernkeeper.discord.commands.DeferredReply;
 import io.github.binarybaggins.tavernkeeper.discord.commands.GuildCommandChecks;
 import io.github.binarybaggins.tavernkeeper.discord.commands.SlashCommand;
@@ -26,6 +27,10 @@ public final class GuildFeatureCommand implements SlashCommand {
      *
      * @param service the guild feature service
      */
+    @SuppressFBWarnings(
+        value = "EI_EXPOSE_REP2",
+        justification = "The service is intentionally shared through constructor dependency injection."
+    )
     public GuildFeatureCommand(GuildFeatureService service, DeferredReply deferredReply) {
         this.service = Objects.requireNonNull(service);
         this.deferredReply = Objects.requireNonNull(deferredReply);

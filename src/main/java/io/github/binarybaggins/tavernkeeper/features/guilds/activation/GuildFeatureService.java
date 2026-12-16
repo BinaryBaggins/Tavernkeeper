@@ -1,5 +1,6 @@
 package io.github.binarybaggins.tavernkeeper.features.guilds.activation;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.binarybaggins.tavernkeeper.features.guilds.GuildRepository;
 import java.util.HashSet;
 import java.util.Objects;
@@ -25,6 +26,10 @@ public final class GuildFeatureService {
      *                          must not be null
      * @param supportedFeatures the set of supported feature keys, must not be null
      */
+    @SuppressFBWarnings(
+        value = "EI_EXPOSE_REP2",
+        justification = "Repository instances are intentionally injected and shared."
+    )
     public GuildFeatureService(
         GuildFeatureRepository repository,
         GuildRepository guildRepository,
