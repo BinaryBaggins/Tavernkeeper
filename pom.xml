@@ -25,6 +25,7 @@
     <jdbi.version>3.55.0</jdbi.version>
     <flyway.version>13.14.0</flyway.version>
     <dotenv.version>3.2.0</dotenv.version>
+    <spotbugs.annotations.version>4.10.5</spotbugs.annotations.version>
 
     <!-- Plugins -->
     <maven.compiler.plugin.version>3.16.0</maven.compiler.plugin.version>
@@ -34,10 +35,12 @@
     <maven-jar.plugin.version>3.5.1</maven-jar.plugin.version>
     <maven-install.plugin.version>3.2.0</maven-install.plugin.version>
     <maven-deploy.plugin.version>3.2.0</maven-deploy.plugin.version>
+
     <jacoco.plugin.version>0.8.16</jacoco.plugin.version>
     <maven-enforcer.plugin.version>3.7.0</maven-enforcer.plugin.version>
     <jacoco.version>0.8.16</jacoco.version>
     <error-prone.version>2.54.0</error-prone.version>
+    <spotbugs.plugin.version>4.10.5.0</spotbugs.plugin.version>
 
     <!-- Test instrumentation -->
     <jacoco.argLine></jacoco.argLine>
@@ -94,6 +97,13 @@
       <groupId>io.github.cdimascio</groupId>
       <artifactId>dotenv-java</artifactId>
       <version>${dotenv.version}</version>
+    </dependency>
+
+    <dependency>
+      <groupId>com.github.spotbugs</groupId>
+      <artifactId>spotbugs-annotations</artifactId>
+      <version>${spotbugs.annotations.version}</version>
+      <scope>provided</scope>
     </dependency>
   </dependencies>
 
@@ -233,6 +243,28 @@
                 </rule>
               </rules>
             </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>com.github.spotbugs</groupId>
+        <artifactId>spotbugs-maven-plugin</artifactId>
+        <version>${spotbugs.plugin.version}</version>
+        <configuration>
+          <effort>Max</effort>
+          <threshold>Medium</threshold>
+          <xmlOutput>true</xmlOutput>
+          <failOnError>true</failOnError>
+        </configuration>
+        <executions>
+          <execution>
+            <?m2e ignore?>
+            <id>spotbugs-check</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
           </execution>
         </executions>
       </plugin>

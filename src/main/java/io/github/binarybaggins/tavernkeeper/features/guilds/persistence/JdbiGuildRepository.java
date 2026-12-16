@@ -1,5 +1,6 @@
 package io.github.binarybaggins.tavernkeeper.features.guilds.persistence;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.binarybaggins.tavernkeeper.features.guilds.GuildRepository;
 import io.github.binarybaggins.tavernkeeper.features.guilds.RegisteredGuild;
 import java.time.Instant;
@@ -20,6 +21,10 @@ public final class JdbiGuildRepository implements GuildRepository {
      *
      * @param jdbi the Jdbi instance to use for database operations
      */
+    @SuppressFBWarnings(
+        value = "EI_EXPOSE_REP2",
+        justification = "The configured Jdbi instance is intentionally shared through dependency injection."
+    )
     public JdbiGuildRepository(Jdbi jdbi) {
         this.jdbi = Objects.requireNonNull(jdbi);
     }

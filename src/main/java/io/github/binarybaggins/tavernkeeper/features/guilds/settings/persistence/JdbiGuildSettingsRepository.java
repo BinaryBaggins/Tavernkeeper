@@ -1,5 +1,6 @@
 package io.github.binarybaggins.tavernkeeper.features.guilds.settings.persistence;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.binarybaggins.tavernkeeper.features.guilds.settings.GuildSettings;
 import io.github.binarybaggins.tavernkeeper.features.guilds.settings.GuildSettingsRepository;
 import java.util.Locale;
@@ -19,6 +20,10 @@ public final class JdbiGuildSettingsRepository implements GuildSettingsRepositor
      *
      * @param jdbi the Jdbi instance, must not be null
      */
+    @SuppressFBWarnings(
+        value = "EI_EXPOSE_REP2",
+        justification = "The configured Jdbi instance is intentionally shared through dependency injection."
+    )
     public JdbiGuildSettingsRepository(Jdbi jdbi) {
         this.jdbi = Objects.requireNonNull(jdbi);
     }
