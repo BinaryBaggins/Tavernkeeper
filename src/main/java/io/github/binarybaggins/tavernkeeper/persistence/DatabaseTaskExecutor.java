@@ -82,7 +82,6 @@ public final class DatabaseTaskExecutor implements AutoCloseable {
      * to complete.
      * If the shutdown times out or is interrupted, a forced shutdown is performed.
      *
-     * @override {@link AutoCloseable#close()}
      */
     @Override
     public void close() {

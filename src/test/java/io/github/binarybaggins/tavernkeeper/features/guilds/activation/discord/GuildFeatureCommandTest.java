@@ -155,7 +155,7 @@ class GuildFeatureCommandTest {
         order.verify(event).deferReply(true);
         order.verify(service).enabledFeatures(GUILD_ID);
 
-        verify(hook).editOriginal("**Server features**\n" + "- **economy**: Disabled\n" + "- **progression**: Enabled");
+        verify(hook).editOriginal("**Server features**\n- **economy**: Disabled\n- **progression**: Enabled");
     }
 
     @Test
