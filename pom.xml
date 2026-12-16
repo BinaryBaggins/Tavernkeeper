@@ -25,6 +25,21 @@
     <jdbi.version>3.55.0</jdbi.version>
     <flyway.version>13.14.0</flyway.version>
     <dotenv.version>3.2.0</dotenv.version>
+
+    <!-- Plugins -->
+    <maven.compiler.plugin.version>3.16.0</maven.compiler.plugin.version>
+    <maven.surefire.plugin.version>3.7.0</maven.surefire.plugin.version>
+    <maven-clean.plugin.version>3.5.0</maven-clean.plugin.version>
+    <maven-resources.plugin.version>3.5.0</maven-resources.plugin.version>
+    <maven-jar.plugin.version>3.5.1</maven-jar.plugin.version>
+    <maven-install.plugin.version>3.2.0</maven-install.plugin.version>
+    <maven-deploy.plugin.version>3.2.0</maven-deploy.plugin.version>
+    <jacoco.plugin.version>0.8.16</jacoco.plugin.version>
+    <maven-enforcer.plugin.version>3.7.0</maven-enforcer.plugin.version>
+    <jacoco.version>0.8.16</jacoco.version>
+
+    <!-- Test instrumentation -->
+    <jacoco.argLine></jacoco.argLine>
   </properties>
 
   <dependencies>
@@ -86,24 +101,25 @@
       <plugins>
         <plugin>
           <artifactId>maven-clean-plugin</artifactId>
-          <version>3.5.0</version>
+          <version>${maven-clean.plugin.version}</version>
         </plugin>
 
         <plugin>
           <artifactId>maven-resources-plugin</artifactId>
-          <version>3.5.0</version>
+          <version>${maven-resources.plugin.version}</version>
         </plugin>
 
         <plugin>
           <artifactId>maven-compiler-plugin</artifactId>
-          <version>3.16.0</version>
+          <version>${maven.compiler.plugin.version}</version>
         </plugin>
 
         <plugin>
           <artifactId>maven-surefire-plugin</artifactId>
-          <version>3.7.0</version>
+          <version>${maven.surefire.plugin.version}</version>
           <configuration>
-            <argLine> --enable-native-access=ALL-UNNAMED
+            <argLine>
+              @{jacoco.argLine} --enable-native-access=ALL-UNNAMED
               -javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar
             </argLine>
           </configuration>
@@ -111,26 +127,26 @@
 
         <plugin>
           <artifactId>maven-jar-plugin</artifactId>
-          <version>3.5.1</version>
+          <version>${maven-jar.plugin.version}</version>
         </plugin>
 
         <plugin>
           <artifactId>maven-install-plugin</artifactId>
-          <version>3.2.0</version>
+          <version>${maven-install.plugin.version}</version>
         </plugin>
 
         <plugin>
           <artifactId>maven-deploy-plugin</artifactId>
-          <version>3.2.0</version>
+          <version>${maven-deploy.plugin.version}</version>
         </plugin>
       </plugins>
     </pluginManagement>
-    
+
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-enforcer-plugin</artifactId>
-        <version>3.7.0</version>
+        <version>${maven-enforcer.plugin.version}</version>
         <executions>
           <execution>
             <id>enforce-build-requirements</id>
@@ -147,6 +163,59 @@
                   <version>[3.9,4.0)</version>
                 </requireMavenVersion>
                 <banDuplicatePomDependencyVersions />
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>${jacoco.plugin.version}</version>
+        <executions>
+          <execution>
+            <id>prepare-coverage-agent</id>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+            <configuration>
+              <propertyName>jacoco.argLine</propertyName>
+            </configuration>
+          </execution>
+
+          <execution>
+            <id>generate-coverage-report</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>report</goal>
+            </goals>
+          </execution>
+
+
+          <execution>
+            <id>check-coverage</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <rule>
+                  <element>BUNDLE</element>
+                  <limits>
+                    <limit>
+                      <counter>LINE</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>0.80</minimum>
+                    </limit>
+                    <limit>
+                      <counter>BRANCH</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>0.90</minimum>
+                    </limit>
+                  </limits>
+                </rule>
               </rules>
             </configuration>
           </execution>
