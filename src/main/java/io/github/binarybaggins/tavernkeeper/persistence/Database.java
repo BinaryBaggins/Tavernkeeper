@@ -28,8 +28,11 @@ public final class Database {
      */
     public static Jdbi initialize(Path databasePath) throws IOException {
         Path path = databasePath.toAbsolutePath().normalize();
-
-        Files.createDirectories(path.getParent());
+        Path parent = path.getParent();
+        if (parent == null) {
+            throw new IllegalArgumentException("Database path must identify a file, not a filesystem root.");
+        }
+        Files.createDirectories(parent);
 
         LOGGER.info("Initialising database at {}.", path);
 

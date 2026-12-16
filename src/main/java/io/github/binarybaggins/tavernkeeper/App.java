@@ -38,7 +38,7 @@ public final class App {
 
         try {
             config = ConfigLoader.load();
-        } catch (IllegalArgumentException | NullPointerException e) {
+        } catch (IllegalArgumentException e) {
             LOGGER.error("Invalid configuration: {}", e.getMessage());
             System.exit(1);
             return;

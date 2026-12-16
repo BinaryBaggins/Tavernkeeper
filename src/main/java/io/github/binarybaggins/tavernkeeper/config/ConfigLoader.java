@@ -32,6 +32,9 @@ public final class ConfigLoader {
      */
     static BotConfig load(Function<String, String> environment) {
         String token = environment.apply("DISCORD_TOKEN");
+        if (token == null) {
+            throw new IllegalArgumentException("DISCORD_TOKEN environment variable must be set");
+        }
         String databasePath = environment.apply("DATABASE_PATH");
 
         if (databasePath == null || databasePath.isBlank()) {

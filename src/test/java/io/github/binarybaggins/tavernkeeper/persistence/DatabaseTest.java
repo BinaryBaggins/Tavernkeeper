@@ -23,6 +23,15 @@ class DatabaseTest {
     }
 
     @Test
+    void shouldRejectFilesystemRootAsDatabasePath() {
+        Path root = tempDir.toAbsolutePath().getRoot();
+
+        assertNotNull(root);
+
+        assertThrows(IllegalArgumentException.class, () -> Database.initialize(root));
+    }
+
+    @Test
     void shouldApplyMigrations() throws IOException {
         var jdbi = Database.initialize(tempDir.resolve("test.db"));
 

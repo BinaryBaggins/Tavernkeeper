@@ -19,7 +19,7 @@ class ConfigLoaderTest {
 
     @Test
     void shouldRejectMissingEnvironmentVariable() {
-        assertThrows(NullPointerException.class, () -> ConfigLoader.load(key -> null));
+        assertThrows(IllegalArgumentException.class, () -> ConfigLoader.load(key -> null));
     }
 
     @Test
