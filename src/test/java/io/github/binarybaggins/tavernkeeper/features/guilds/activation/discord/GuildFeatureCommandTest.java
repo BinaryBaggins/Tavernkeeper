@@ -76,9 +76,7 @@ class GuildFeatureCommandTest {
             callback.accept(hook);
 
             return null;
-        })
-            .when(replyAction)
-            .queue(any());
+        }).when(replyAction).queue(any());
     }
 
     @Test
@@ -117,13 +115,7 @@ class GuildFeatureCommandTest {
 
             assertEquals(
                 Set.of(PROGRESSION, ECONOMY),
-                Set.copyOf(
-                    option
-                        .getChoices()
-                        .stream()
-                        .map(choice -> choice.getAsString())
-                        .toList()
-                )
+                Set.copyOf(option.getChoices().stream().map(choice -> choice.getAsString()).toList())
             );
         }
     }
@@ -196,7 +188,10 @@ class GuildFeatureCommandTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "enable", "disable" })
+    @ValueSource(strings = {
+        "enable",
+        "disable"
+    })
     void shouldRejectUnauthorizedFeatureChanges(String subcommand) {
         prepareFeatureChange(subcommand, PROGRESSION);
 

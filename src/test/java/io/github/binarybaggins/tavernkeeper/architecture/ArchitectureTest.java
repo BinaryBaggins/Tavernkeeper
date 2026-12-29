@@ -11,14 +11,13 @@ class ArchitectureTest {
 
     private static final String BASE_PACKAGE = "io.github.binarybaggins.tavernkeeper";
 
-    private static final JavaClasses CLASSES = new ClassFileImporter()
-        .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-        .importPackages(BASE_PACKAGE);
+    private static final JavaClasses CLASSES = new ClassFileImporter().withImportOption(
+        ImportOption.Predefined.DO_NOT_INCLUDE_TESTS
+    ).importPackages(BASE_PACKAGE);
 
     @Test
     void businessLogicShouldNotDependOnAdapters() {
-        noClasses()
-            .that()
+        noClasses().that()
             .resideInAPackage(BASE_PACKAGE + ".features..")
             .and()
             .resideOutsideOfPackages(BASE_PACKAGE + "..discord..", BASE_PACKAGE + "..persistence..")
@@ -37,8 +36,7 @@ class ArchitectureTest {
 
     @Test
     void persistenceShouldNotDependOnDiscord() {
-        noClasses()
-            .that()
+        noClasses().that()
             .resideInAPackage(BASE_PACKAGE + "..persistence..")
             .should()
             .dependOnClassesThat()
@@ -48,8 +46,7 @@ class ArchitectureTest {
 
     @Test
     void featureDiscordAdaptersShouldNotDependOnPersistenceImplementations() {
-        noClasses()
-            .that()
+        noClasses().that()
             .resideInAPackage(BASE_PACKAGE + ".features..discord..")
             .should()
             .dependOnClassesThat()

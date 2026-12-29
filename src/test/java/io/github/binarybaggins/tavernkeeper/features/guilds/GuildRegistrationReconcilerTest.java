@@ -100,13 +100,11 @@ class GuildRegistrationReconcilerTest {
 
     @Test
     void shouldAllowReconciliationAfterTaskRejection() {
-        when(executor.tryExecute(any(Runnable.class)))
-            .thenReturn(false)
-            .thenAnswer(invocation -> {
-                Runnable task = invocation.getArgument(0);
-                task.run();
-                return true;
-            });
+        when(executor.tryExecute(any(Runnable.class))).thenReturn(false).thenAnswer(invocation -> {
+            Runnable task = invocation.getArgument(0);
+            task.run();
+            return true;
+        });
 
         reconciler.reconcile(List.of(GUILD_ID));
 
@@ -126,8 +124,7 @@ class GuildRegistrationReconcilerTest {
             return true;
         });
 
-        doThrow(new IllegalStateException("Simulated database failure"))
-            .doNothing()
+        doThrow(new IllegalStateException("Simulated database failure")).doNothing()
             .when(repository)
             .register(GUILD_ID);
 

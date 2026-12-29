@@ -31,12 +31,10 @@ public final class GuildCommandChecks {
     }
 
     /**
-     * Ensures that the command is executed within a guild and that the user has the
-     * Manage Server permission.
+     * Ensures that the command is executed within a guild and that the user has the Manage Server permission.
      *
      * @param event the slash command interaction event
-     * @return an Optional containing the guild if the user has the required
-     *         permission, otherwise empty
+     * @return an Optional containing the guild if the user has the required permission, otherwise empty
      */
     public static Optional<Guild> requireGuildManager(SlashCommandInteractionEvent event) {
         var guild = requireGuild(event);
@@ -48,10 +46,7 @@ public final class GuildCommandChecks {
         var member = event.getMember();
 
         if (member == null || !member.hasPermission(Permission.MANAGE_SERVER)) {
-            event
-                .reply("You need the Manage Server permission " + "to use this command.")
-                .setEphemeral(true)
-                .queue();
+            event.reply("You need the Manage Server permission " + "to use this command.").setEphemeral(true).queue();
 
             return Optional.empty();
         }

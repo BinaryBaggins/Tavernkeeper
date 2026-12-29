@@ -27,10 +27,7 @@ public final class GuildFeatureCommand implements SlashCommand {
      *
      * @param service the guild feature service
      */
-    @SuppressFBWarnings(
-        value = "EI_EXPOSE_REP2",
-        justification = "The service is intentionally shared through constructor dependency injection."
-    )
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "The service is intentionally shared through constructor dependency injection.")
     public GuildFeatureCommand(GuildFeatureService service, DeferredReply deferredReply) {
         this.service = Objects.requireNonNull(service);
         this.deferredReply = Objects.requireNonNull(deferredReply);
@@ -60,11 +57,7 @@ public final class GuildFeatureCommand implements SlashCommand {
     private OptionData createFeatureOption() {
         var option = new OptionData(OptionType.STRING, "feature", "The feature to manage", true);
 
-        service
-            .supportedFeatures()
-            .stream()
-            .sorted()
-            .forEach(feature -> option.addChoice(feature, feature));
+        service.supportedFeatures().stream().sorted().forEach(feature -> option.addChoice(feature, feature));
 
         return option;
     }
@@ -104,8 +97,7 @@ public final class GuildFeatureCommand implements SlashCommand {
         deferredReply.send(event, () -> {
             var enabled = service.enabledFeatures(guildId);
 
-            return supported
-                .stream()
+            return supported.stream()
                 .sorted()
                 .map(feature -> "- **" + feature + "**: " + (enabled.contains(feature) ? "Enabled" : "Disabled"))
                 .collect(Collectors.joining("\n", "**Server features**\n", ""));

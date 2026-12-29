@@ -17,8 +17,7 @@ public interface GuildRepository {
      * Finds a registered guild by its ID.
      *
      * @param guildId the ID of the guild to find
-     * @return an {@link Optional} containing the registered guild if found, or
-     *         empty if not found
+     * @return an {@link Optional} containing the registered guild if found, or empty if not found
      */
     Optional<RegisteredGuild> findById(String guildId);
 }

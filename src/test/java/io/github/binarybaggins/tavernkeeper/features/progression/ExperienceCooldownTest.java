@@ -93,8 +93,9 @@ class ExperienceCooldownTest {
 
     @Test
     void shouldRejectNegativeCooldown() {
-        assertThrows(IllegalArgumentException.class, () ->
-            ExperienceCooldown.isEligible(LAST_AWARD_AT, LAST_AWARD_AT, -1)
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> ExperienceCooldown.isEligible(LAST_AWARD_AT, LAST_AWARD_AT, -1)
         );
 
         assertThrows(IllegalArgumentException.class, () -> ExperienceCooldown.isEligible(null, LAST_AWARD_AT, -1));
@@ -102,8 +103,9 @@ class ExperienceCooldownTest {
 
     @Test
     void shouldRejectNullMessageTimestamp() {
-        assertThrows(NullPointerException.class, () ->
-            ExperienceCooldown.isEligible(LAST_AWARD_AT, null, COOLDOWN_SECONDS)
+        assertThrows(
+            NullPointerException.class,
+            () -> ExperienceCooldown.isEligible(LAST_AWARD_AT, null, COOLDOWN_SECONDS)
         );
 
         assertThrows(NullPointerException.class, () -> ExperienceCooldown.isEligible(null, null, COOLDOWN_SECONDS));

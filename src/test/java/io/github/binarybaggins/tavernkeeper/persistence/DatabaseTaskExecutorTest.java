@@ -17,12 +17,10 @@ class DatabaseTaskExecutorTest {
         var worker = new AtomicReference<Thread>();
 
         try (var executor = new DatabaseTaskExecutor()) {
-            assertTrue(
-                executor.tryExecute(() -> {
-                    worker.set(Thread.currentThread());
-                    completed.countDown();
-                })
-            );
+            assertTrue(executor.tryExecute(() -> {
+                worker.set(Thread.currentThread());
+                completed.countDown();
+            }));
 
             assertTrue(completed.await(5, TimeUnit.SECONDS));
 
@@ -54,12 +52,10 @@ class DatabaseTaskExecutorTest {
 
         try (var executor = new DatabaseTaskExecutor(1)) {
             try {
-                assertTrue(
-                    executor.tryExecute(() -> {
-                        started.countDown();
-                        await(release);
-                    })
-                );
+                assertTrue(executor.tryExecute(() -> {
+                    started.countDown();
+                    await(release);
+                }));
 
                 assertTrue(started.await(5, TimeUnit.SECONDS));
 
@@ -77,11 +73,9 @@ class DatabaseTaskExecutorTest {
         var completed = new CountDownLatch(1);
 
         try (var executor = new DatabaseTaskExecutor()) {
-            assertTrue(
-                executor.tryExecute(() -> {
-                    throw new IllegalStateException("Simulated database failure");
-                })
-            );
+            assertTrue(executor.tryExecute(() -> {
+                throw new IllegalStateException("Simulated database failure");
+            }));
 
             assertTrue(executor.tryExecute(completed::countDown));
 

@@ -71,8 +71,7 @@ class CommandRegistryTest {
         var order = inOrder(jda, action);
 
         order.verify(jda).updateCommands();
-        order
-            .verify(action)
+        order.verify(action)
             .addCommands(
                 ArgumentMatchers.<Collection<? extends CommandData>>argThat(
                     definitions -> definitions.size() == 1 && definitions.iterator().next().getName().equals("ping")

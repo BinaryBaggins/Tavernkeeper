@@ -9,9 +9,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Executes database tasks asynchronously using a single-threaded executor.
- * Provides a mechanism to attempt task execution and handles shutdown
- * gracefully.
+ * Executes database tasks asynchronously using a single-threaded executor. Provides a mechanism to attempt task
+ * execution and handles shutdown gracefully.
  */
 public final class DatabaseTaskExecutor implements AutoCloseable {
 
@@ -55,8 +54,7 @@ public final class DatabaseTaskExecutor implements AutoCloseable {
      * Attempts to execute the given database task asynchronously.
      *
      * @param task the task to execute
-     * @return {@code true} if the task was successfully submitted, {@code false} if
-     *         the executor is full or shut down
+     * @return {@code true} if the task was successfully submitted, {@code false} if the executor is full or shut down
      * @throws NullPointerException if the task is {@code null}
      */
     public boolean tryExecute(Runnable task) {
@@ -78,9 +76,8 @@ public final class DatabaseTaskExecutor implements AutoCloseable {
     }
 
     /**
-     * Shuts down the database task executor gracefully, waiting for ongoing tasks
-     * to complete.
-     * If the shutdown times out or is interrupted, a forced shutdown is performed.
+     * Shuts down the database task executor gracefully, waiting for ongoing tasks to complete. If the shutdown times
+     * out or is interrupted, a forced shutdown is performed.
      *
      */
     @Override

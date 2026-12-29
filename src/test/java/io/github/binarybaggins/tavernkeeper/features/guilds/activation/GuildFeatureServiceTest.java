@@ -99,8 +99,7 @@ class GuildFeatureServiceTest {
 
         service.enabledFeatures(GUILD_ID);
 
-        doThrow(new IllegalStateException("Database failure"))
-            .when(repository)
+        doThrow(new IllegalStateException("Database failure")).when(repository)
             .setEnabled(GUILD_ID, PROGRESSION, false);
 
         assertThrows(IllegalStateException.class, () -> service.setEnabled(GUILD_ID, PROGRESSION, false));

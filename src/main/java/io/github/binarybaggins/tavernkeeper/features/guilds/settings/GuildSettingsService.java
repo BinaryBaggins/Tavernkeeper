@@ -19,7 +19,7 @@ public final class GuildSettingsService {
      * Constructs a new GuildSettingsService with the given repositories.
      *
      * @param guildSettingsRepository the GuildSettingsRepository, must not be null
-     * @param guildRepository         the GuildRepository, must not be null
+     * @param guildRepository the GuildRepository, must not be null
      */
     public GuildSettingsService(GuildSettingsRepository guildSettingsRepository, GuildRepository guildRepository) {
         this.guildSettingsRepository = Objects.requireNonNull(guildSettingsRepository);
@@ -40,7 +40,7 @@ public final class GuildSettingsService {
      * Sets the locale for the specified guild.
      *
      * @param guildId the ID of the guild, must not be null or blank
-     * @param locale  the locale to set, must not be null and must be supported
+     * @param locale the locale to set, must not be null and must be supported
      * @throws IllegalArgumentException if the locale is not supported
      */
     public void setLocale(String guildId, Locale locale) {

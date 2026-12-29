@@ -28,7 +28,7 @@ public final class DeferredReply {
     /**
      * Sends a deferred reply to the given slash command interaction event.
      *
-     * @param event    the slash command interaction event
+     * @param event the slash command interaction event
      * @param response a supplier that provides the response message
      */
     public void send(SlashCommandInteractionEvent event, Supplier<String> response) {

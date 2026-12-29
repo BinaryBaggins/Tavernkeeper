@@ -107,8 +107,9 @@ class JdbiGuildFeatureRepositoryTest {
 
     @Test
     void shouldRejectUnregisteredGuild() {
-        assertThrows(UnableToExecuteStatementException.class, () ->
-            repository.setEnabled("111111111111111111", PROGRESSION, true)
+        assertThrows(
+            UnableToExecuteStatementException.class,
+            () -> repository.setEnabled("111111111111111111", PROGRESSION, true)
         );
     }
 }

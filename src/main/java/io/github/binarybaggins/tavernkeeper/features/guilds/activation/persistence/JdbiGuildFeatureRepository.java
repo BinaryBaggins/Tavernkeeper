@@ -18,10 +18,7 @@ public final class JdbiGuildFeatureRepository implements GuildFeatureRepository 
      *
      * @param jdbi the Jdbi instance, must not be null
      */
-    @SuppressFBWarnings(
-        value = "EI_EXPOSE_REP2",
-        justification = "The configured Jdbi instance is intentionally shared through dependency injection."
-    )
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "The configured Jdbi instance is intentionally shared through dependency injection.")
     public JdbiGuildFeatureRepository(Jdbi jdbi) {
         this.jdbi = Objects.requireNonNull(jdbi);
     }
@@ -31,22 +28,12 @@ public final class JdbiGuildFeatureRepository implements GuildFeatureRepository 
      */
     @Override
     public Set<String> findEnabledFeatures(String guildId) {
-        return jdbi.withHandle(handle ->
-            Set.copyOf(
-                handle
-                    .createQuery(
-                        """
-                        SELECT feature_key
-                        FROM guild_features
-                        WHERE guild_id = :guildId
-                          AND enabled = 1
-                        """
-                    )
-                    .bind("guildId", guildId)
-                    .mapTo(String.class)
-                    .list()
-            )
-        );
+        return jdbi.withHandle(handle -> Set.copyOf(handle.createQuery("""
+            SELECT feature_key
+            FROM guild_features
+            WHERE guild_id = :guildId
+              AND enabled = 1
+            """).bind("guildId", guildId).mapTo(String.class).list()));
     }
 
     /**
@@ -54,29 +41,20 @@ public final class JdbiGuildFeatureRepository implements GuildFeatureRepository 
      */
     @Override
     public void setEnabled(String guildId, String featureKey, boolean enabled) {
-        jdbi.useHandle(handle ->
-            handle
-                .createUpdate(
-                    """
-                    INSERT INTO guild_features (
-                        guild_id,
-                        feature_key,
-                        enabled
-                    )
-                    VALUES (
-                        :guildId,
-                        :featureKey,
-                        :enabled
-                    )
-                    ON CONFLICT(guild_id, feature_key)
-                    DO UPDATE SET
-                        enabled = excluded.enabled
-                    """
-                )
-                .bind("guildId", guildId)
-                .bind("featureKey", featureKey)
-                .bind("enabled", enabled ? 1 : 0)
-                .execute()
-        );
+        jdbi.useHandle(handle -> handle.createUpdate("""
+            INSERT INTO guild_features (
+                guild_id,
+                feature_key,
+                enabled
+            )
+            VALUES (
+                :guildId,
+                :featureKey,
+                :enabled
+            )
+            ON CONFLICT(guild_id, feature_key)
+            DO UPDATE SET
+                enabled = excluded.enabled
+            """).bind("guildId", guildId).bind("featureKey", featureKey).bind("enabled", enabled ? 1 : 0).execute());
     }
 }

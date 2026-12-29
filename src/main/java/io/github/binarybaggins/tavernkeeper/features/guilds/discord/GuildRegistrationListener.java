@@ -11,8 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Listener for registering guilds when the bot joins or when a guild becomes
- * available.
+ * Listener for registering guilds when the bot joins or when a guild becomes available.
  */
 public final class GuildRegistrationListener extends ListenerAdapter {
 
@@ -25,7 +24,7 @@ public final class GuildRegistrationListener extends ListenerAdapter {
      * Constructs a new listener for registering guilds.
      *
      * @param repository the guild repository
-     * @param executor   the database task executor
+     * @param executor the database task executor
      */
     public GuildRegistrationListener(GuildRepository repository, DatabaseTaskExecutor executor) {
         this.repository = Objects.requireNonNull(repository);

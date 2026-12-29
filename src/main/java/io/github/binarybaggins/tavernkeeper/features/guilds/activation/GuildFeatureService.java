@@ -22,14 +22,10 @@ public final class GuildFeatureService {
     /**
      * Constructs a new GuildFeatureService.
      *
-     * @param repository        the repository for persisting guild feature states,
-     *                          must not be null
+     * @param repository the repository for persisting guild feature states, must not be null
      * @param supportedFeatures the set of supported feature keys, must not be null
      */
-    @SuppressFBWarnings(
-        value = "EI_EXPOSE_REP2",
-        justification = "Repository instances are intentionally injected and shared."
-    )
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Repository instances are intentionally injected and shared.")
     public GuildFeatureService(
         GuildFeatureRepository repository,
         GuildRepository guildRepository,
@@ -62,7 +58,7 @@ public final class GuildFeatureService {
     /**
      * Checks if a specific feature is enabled for the specified guild.
      *
-     * @param guildId    the ID of the guild, must not be null
+     * @param guildId the ID of the guild, must not be null
      * @param featureKey the feature key, must be supported
      * @return true if the feature is enabled, false otherwise
      */
@@ -75,9 +71,9 @@ public final class GuildFeatureService {
     /**
      * Enables or disables a specific feature for the specified guild.
      *
-     * @param guildId    the ID of the guild, must not be null
+     * @param guildId the ID of the guild, must not be null
      * @param featureKey the feature key, must be supported
-     * @param enabled    true to enable the feature, false to disable it
+     * @param enabled true to enable the feature, false to disable it
      */
     public void setEnabled(String guildId, String featureKey, boolean enabled) {
         requireSupportedFeature(featureKey);

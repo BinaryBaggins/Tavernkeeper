@@ -35,21 +35,14 @@ class DatabaseTest {
     void shouldApplyMigrations() throws IOException {
         var jdbi = Database.initialize(tempDir.resolve("test.db"));
 
-        boolean exists = jdbi.withHandle(handle ->
-            handle
-                .createQuery(
-                    """
-                    SELECT EXISTS (
-                        SELECT 1
-                        FROM sqlite_master
-                        WHERE type = 'table'
-                          AND name = 'guilds'
-                    )
-                    """
-                )
-                .mapTo(boolean.class)
-                .one()
-        );
+        boolean exists = jdbi.withHandle(handle -> handle.createQuery("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM sqlite_master
+                WHERE type = 'table'
+                  AND name = 'guilds'
+            )
+            """).mapTo(boolean.class).one());
 
         assertTrue(exists);
     }

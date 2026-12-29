@@ -16,8 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * A Discord bot that manages the connection to the Discord API and handles
- * slash commands.
+ * A Discord bot that manages the connection to the Discord API and handles slash commands.
  */
 public final class DiscordBot implements AutoCloseable {
 
@@ -30,12 +29,12 @@ public final class DiscordBot implements AutoCloseable {
     private final GuildRegistrationReconciler guildReconciler;
 
     /**
-     * Constructs a new DiscordBot with the given configuration, command registry,
-     * guild repository, and database executor.
+     * Constructs a new DiscordBot with the given configuration, command registry, guild repository, and database
+     * executor.
      *
-     * @param config           the bot configuration, must not be null
-     * @param registry         the command registry, must not be null
-     * @param guildRepository  the guild repository, must not be null
+     * @param config the bot configuration, must not be null
+     * @param registry the command registry, must not be null
+     * @param guildRepository the guild repository, must not be null
      * @param databaseExecutor the database task executor, must not be null
      */
     public DiscordBot(
@@ -60,8 +59,7 @@ public final class DiscordBot implements AutoCloseable {
     /**
      * Waits for the bot to be fully connected and ready.
      *
-     * @throws InterruptedException if the current thread is interrupted while
-     *                              waiting
+     * @throws InterruptedException if the current thread is interrupted while waiting
      */
     public void awaitReady() throws InterruptedException {
         jda.awaitReady();
@@ -79,11 +77,9 @@ public final class DiscordBot implements AutoCloseable {
     }
 
     /**
-     * Waits for the bot to shut down while periodically reconciling
-     * guild registrations.
+     * Waits for the bot to shut down while periodically reconciling guild registrations.
      *
-     * @throws InterruptedException if the current thread is interrupted
-     *                              while waiting
+     * @throws InterruptedException if the current thread is interrupted while waiting
      */
     public void awaitShutdown() throws InterruptedException {
         while (!jda.awaitShutdown(RECONCILIATION_INTERVAL)) {

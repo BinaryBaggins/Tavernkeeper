@@ -10,8 +10,7 @@ public interface GuildSettingsRepository {
      * Finds the settings for a guild by its ID.
      *
      * @param guildId the ID of the guild, must not be null or blank
-     * @return an Optional containing the GuildSettings if found, or empty if not
-     *         found
+     * @return an Optional containing the GuildSettings if found, or empty if not found
      */
     Optional<GuildSettings> findByGuildId(String guildId);
 

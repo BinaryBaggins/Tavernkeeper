@@ -20,8 +20,7 @@ public final class CommandRegistry {
      * Registers a new slash command.
      *
      * @param command the command to register
-     * @throws IllegalArgumentException if a command with the same name is already
-     *                                  registered
+     * @throws IllegalArgumentException if a command with the same name is already registered
      */
     public void register(SlashCommand command) {
         String name = command.definition().getName();
@@ -37,8 +36,7 @@ public final class CommandRegistry {
      * Finds a registered slash command by its name.
      *
      * @param name the name of the command
-     * @return an {@link Optional} containing the command if found, or empty if not
-     *         found
+     * @return an {@link Optional} containing the command if found, or empty if not found
      */
     public Optional<SlashCommand> find(String name) {
         return Optional.ofNullable(commands.get(name));
@@ -47,8 +45,7 @@ public final class CommandRegistry {
     /**
      * Synchronizes the registered slash commands with Discord.
      *
-     * This method blocks until synchronization completes and must
-     * not be called from a JDA event-processing thread.
+     * This method blocks until synchronization completes and must not be called from a JDA event-processing thread.
      *
      * @param jda the JDA instance to synchronize commands with
      */
