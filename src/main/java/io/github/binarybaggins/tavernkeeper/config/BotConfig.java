@@ -10,9 +10,9 @@ public record BotConfig(String token, Path databasePath) {
     /**
      * Constructs a new BotConfig instance.
      *
-     * @param token        the Discord bot token
+     * @param token the Discord bot token
      * @param databasePath the path to the database
-     * @throws NullPointerException     if token or databasePath is null
+     * @throws NullPointerException if token or databasePath is null
      * @throws IllegalArgumentException if token is blank
      */
     public BotConfig {

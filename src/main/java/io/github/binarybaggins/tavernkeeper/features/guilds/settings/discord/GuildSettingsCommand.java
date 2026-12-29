@@ -28,10 +28,7 @@ public final class GuildSettingsCommand implements SlashCommand {
      *
      * @param service the guild settings service
      */
-    @SuppressFBWarnings(
-        value = "EI_EXPOSE_REP2",
-        justification = "The service is intentionally shared through constructor dependency injection."
-    )
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "The service is intentionally shared through constructor dependency injection.")
     public GuildSettingsCommand(GuildSettingsService service, DeferredReply deferredReply) {
         this.service = Objects.requireNonNull(service);
         this.deferredReply = Objects.requireNonNull(deferredReply);
@@ -46,16 +43,16 @@ public final class GuildSettingsCommand implements SlashCommand {
     public SlashCommandData definition() {
         var languageOption = new OptionData(OptionType.STRING, "language", "The preferred server language", true);
 
-        service
-            .supportedLocales()
+        service.supportedLocales()
             .stream()
             .sorted(Comparator.comparing(Locale::toLanguageTag))
             .forEach(locale -> languageOption.addChoice(locale.getDisplayName(Locale.ENGLISH), locale.toLanguageTag()));
 
-        return Commands.slash("settings", "Manage server settings").addSubcommands(
-            new SubcommandData("show", "Display current server settings"),
-            new SubcommandData("language", "Change the server language").addOptions(languageOption)
-        );
+        return Commands.slash("settings", "Manage server settings")
+            .addSubcommands(
+                new SubcommandData("show", "Display current server settings"),
+                new SubcommandData("language", "Change the server language").addOptions(languageOption)
+            );
     }
 
     /**

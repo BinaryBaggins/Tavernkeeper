@@ -88,15 +88,13 @@ public final class App {
             return;
         }
 
-        Runtime.getRuntime().addShutdownHook(
-            new Thread(() -> {
-                try {
-                    databaseExecutor.close();
-                } finally {
-                    bot.close();
-                }
-            }, "tavernkeeper-shutdown")
-        );
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            try {
+                databaseExecutor.close();
+            } finally {
+                bot.close();
+            }
+        }, "tavernkeeper-shutdown"));
 
         try {
             bot.awaitReady();

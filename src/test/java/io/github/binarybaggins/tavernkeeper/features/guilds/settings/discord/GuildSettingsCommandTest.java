@@ -71,9 +71,7 @@ class GuildSettingsCommandTest {
             callback.accept(hook);
 
             return null;
-        })
-            .when(replyAction)
-            .queue(any());
+        }).when(replyAction).queue(any());
     }
 
     @Test

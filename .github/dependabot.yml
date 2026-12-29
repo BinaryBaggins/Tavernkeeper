@@ -25,16 +25,3 @@ updates:
       open-pull-requests-limit: 3
       commit-message:
           prefix: "ci"
-
-    - package-ecosystem: "npm"
-      directory: "/"
-      schedule:
-          interval: "weekly"
-          day: "monday"
-      open-pull-requests-limit: 3
-      commit-message:
-          prefix: "deps"
-      groups:
-          formatting:
-              patterns:
-                  - "prettier*"

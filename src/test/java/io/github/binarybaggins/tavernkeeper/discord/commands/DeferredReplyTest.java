@@ -38,9 +38,7 @@ class DeferredReplyTest {
         doAnswer(invocation -> {
             acknowledgement = invocation.getArgument(0);
             return null;
-        })
-            .when(replyAction)
-            .queue(any());
+        }).when(replyAction).queue(any());
     }
 
     @Test

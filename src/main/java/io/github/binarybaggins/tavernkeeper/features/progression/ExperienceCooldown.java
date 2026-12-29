@@ -5,8 +5,7 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Determines whether a member is eligible for another activity-based
- * experience award.
+ * Determines whether a member is eligible for another activity-based experience award.
  */
 public final class ExperienceCooldown {
 
@@ -15,8 +14,7 @@ public final class ExperienceCooldown {
     /**
      * Determines whether the configured cooldown has elapsed.
      *
-     * @param lastAwardAt the previous activity award timestamp,
-     *                    or null if no award has occurred
+     * @param lastAwardAt the previous activity award timestamp, or null if no award has occurred
      * @param messageAt the creation timestamp of the incoming message
      * @param cooldownSeconds the currently configured cooldown duration
      * @return whether the message is eligible under the cooldown

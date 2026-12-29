@@ -18,8 +18,7 @@ public final class ExperienceModifiers {
     /**
      * Validates an individual experience modifier.
      *
-     * @throws IllegalArgumentException if the modifier is outside
-     *                                  the supported range
+     * @throws IllegalArgumentException if the modifier is outside the supported range
      */
     public static void validateModifier(int modifierPercent) {
         if (modifierPercent < MIN_MODIFIER_PERCENT || modifierPercent > MAX_MODIFIER_PERCENT) {
@@ -28,8 +27,8 @@ public final class ExperienceModifiers {
     }
 
     /**
-     * Calculates the effective experience percentage after applying
-     * all supplied modifiers additively.
+     * Calculates the effective experience percentage after applying all supplied modifiers additively.
+     *
      * @param modifiers the collection of experience modifiers to apply
      * @throws IllegalArgumentException if a modifier is invalid
      * @throws NullPointerException if the modifiers collection is null
@@ -49,14 +48,13 @@ public final class ExperienceModifiers {
     }
 
     /**
-     * Calculates the awarded experience, rounding half-up after
-     * applying all modifiers.
+     * Calculates the awarded experience, rounding half-up after applying all modifiers.
+     *
      * @param baseExperience the base experience to modify
      * @param modifiers the collection of experience modifiers to apply
      * @return the awarded experience after applying all modifiers
      * @throws NullPointerException if the modifiers collection is null
-     * @throws IllegalArgumentException if base experience is not positive
-     *                                  or a modifier is invalid
+     * @throws IllegalArgumentException if base experience is not positive or a modifier is invalid
      * @throws ArithmeticException if the result exceeds long capacity
      */
     public static long apply(int baseExperience, Collection<Integer> modifiers) {

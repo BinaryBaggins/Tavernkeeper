@@ -84,8 +84,7 @@ public record LeaderboardPeriod(LocalDate startInclusive, LocalDate endExclusive
     }
 
     /**
-     * Determines whether the supplied UTC calendar date belongs
-     * to this period.
+     * Determines whether the supplied UTC calendar date belongs to this period.
      *
      * @param date the UTC calendar date to check
      * @return whether the date falls within this period

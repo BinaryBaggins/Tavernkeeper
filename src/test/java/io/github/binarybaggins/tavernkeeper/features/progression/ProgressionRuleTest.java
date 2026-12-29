@@ -23,7 +23,13 @@ class ProgressionRuleTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = { -100, -50, 0, 50, 900 })
+    @ValueSource(ints = {
+        -100,
+        -50,
+        0,
+        50,
+        900
+    })
     void shouldAcceptValidModifiers(int modifier) {
         var channelRule = new ProgressionChannelRule(GUILD_ID, CHANNEL_ID, false, modifier);
 
@@ -34,10 +40,14 @@ class ProgressionRuleTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = { -101, 901 })
+    @ValueSource(ints = {
+        -101,
+        901
+    })
     void shouldRejectInvalidModifiers(int modifier) {
-        assertThrows(IllegalArgumentException.class, () ->
-            new ProgressionChannelRule(GUILD_ID, CHANNEL_ID, false, modifier)
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new ProgressionChannelRule(GUILD_ID, CHANNEL_ID, false, modifier)
         );
 
         assertThrows(IllegalArgumentException.class, () -> new ProgressionRoleRule(GUILD_ID, ROLE_ID, false, modifier));
@@ -84,17 +94,24 @@ class ProgressionRuleTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "", " " })
+    @ValueSource(strings = {
+        "",
+        " "
+    })
     void shouldRejectBlankGuildIds(String guildId) {
-        assertThrows(IllegalArgumentException.class, () ->
-            new ProgressionChannelRule(guildId, CHANNEL_ID, false, null)
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new ProgressionChannelRule(guildId, CHANNEL_ID, false, null)
         );
 
         assertThrows(IllegalArgumentException.class, () -> new ProgressionRoleRule(guildId, ROLE_ID, false, null));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "", " " })
+    @ValueSource(strings = {
+        "",
+        " "
+    })
     void shouldRejectBlankEntityIds(String entityId) {
         assertThrows(IllegalArgumentException.class, () -> new ProgressionChannelRule(GUILD_ID, entityId, false, null));
 

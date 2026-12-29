@@ -183,8 +183,9 @@ class ProgressionRuleResolverTest {
 
     @Test
     void shouldRejectChannelRuleFromAnotherGuild() {
-        assertThrows(IllegalArgumentException.class, () ->
-            ProgressionRuleResolver.resolve(
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> ProgressionRuleResolver.resolve(
                 GUILD_ID,
                 List.of(new ProgressionChannelRule(OTHER_GUILD_ID, CHANNEL_ID, false, 50)),
                 List.of()
@@ -194,8 +195,9 @@ class ProgressionRuleResolverTest {
 
     @Test
     void shouldRejectRoleRuleFromAnotherGuild() {
-        assertThrows(IllegalArgumentException.class, () ->
-            ProgressionRuleResolver.resolve(
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> ProgressionRuleResolver.resolve(
                 GUILD_ID,
                 List.of(),
                 List.of(new ProgressionRoleRule(OTHER_GUILD_ID, ROLE_A_ID, false, 50))
@@ -205,8 +207,9 @@ class ProgressionRuleResolverTest {
 
     @Test
     void shouldRejectForeignRulesEvenWhenExcluded() {
-        assertThrows(IllegalArgumentException.class, () ->
-            ProgressionRuleResolver.resolve(
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> ProgressionRuleResolver.resolve(
                 GUILD_ID,
                 List.of(channelRule(CHANNEL_ID, true, null)),
                 List.of(new ProgressionRoleRule(OTHER_GUILD_ID, ROLE_A_ID, false, 50))
@@ -260,8 +263,9 @@ class ProgressionRuleResolverTest {
     void shouldRejectInvalidResolutionModifiers() {
         assertThrows(IllegalArgumentException.class, () -> new ProgressionRuleResolver.Resolution(false, List.of(901)));
 
-        assertThrows(IllegalArgumentException.class, () ->
-            new ProgressionRuleResolver.Resolution(false, List.of(-101))
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new ProgressionRuleResolver.Resolution(false, List.of(-101))
         );
     }
 
@@ -269,8 +273,9 @@ class ProgressionRuleResolverTest {
     void shouldRejectNullResolutionModifiers() {
         assertThrows(NullPointerException.class, () -> new ProgressionRuleResolver.Resolution(false, null));
 
-        assertThrows(NullPointerException.class, () ->
-            new ProgressionRuleResolver.Resolution(false, java.util.Arrays.asList(50, null))
+        assertThrows(
+            NullPointerException.class,
+            () -> new ProgressionRuleResolver.Resolution(false, java.util.Arrays.asList(50, null))
         );
     }
 }

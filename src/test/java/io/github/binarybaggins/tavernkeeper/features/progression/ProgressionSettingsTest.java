@@ -49,24 +49,30 @@ class ProgressionSettingsTest {
 
     @Test
     void shouldRejectNonPositiveMinimumExperience() {
-        for (int minimum : new int[] { 0, -1 }) {
-            assertThrows(IllegalArgumentException.class, () ->
-                new ProgressionSettings(GUILD_ID, minimum, 25, 60, LevelUpNotificationMode.SOURCE_CHANNEL, null)
+        for (int minimum : new int[] {
+            0,
+            -1
+        }) {
+            assertThrows(
+                IllegalArgumentException.class,
+                () -> new ProgressionSettings(GUILD_ID, minimum, 25, 60, LevelUpNotificationMode.SOURCE_CHANNEL, null)
             );
         }
     }
 
     @Test
     void shouldRejectInvertedExperienceRange() {
-        assertThrows(IllegalArgumentException.class, () ->
-            new ProgressionSettings(GUILD_ID, 25, 15, 60, LevelUpNotificationMode.SOURCE_CHANNEL, null)
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new ProgressionSettings(GUILD_ID, 25, 15, 60, LevelUpNotificationMode.SOURCE_CHANNEL, null)
         );
     }
 
     @Test
     void shouldRejectNegativeCooldown() {
-        assertThrows(IllegalArgumentException.class, () ->
-            new ProgressionSettings(GUILD_ID, 15, 25, -1, LevelUpNotificationMode.SOURCE_CHANNEL, null)
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new ProgressionSettings(GUILD_ID, 15, 25, -1, LevelUpNotificationMode.SOURCE_CHANNEL, null)
         );
     }
 
@@ -92,15 +98,17 @@ class ProgressionSettingsTest {
 
     @Test
     void shouldRejectMissingDesignatedNotificationChannel() {
-        assertThrows(IllegalArgumentException.class, () ->
-            new ProgressionSettings(GUILD_ID, 15, 25, 60, LevelUpNotificationMode.DESIGNATED_CHANNEL, null)
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new ProgressionSettings(GUILD_ID, 15, 25, 60, LevelUpNotificationMode.DESIGNATED_CHANNEL, null)
         );
     }
 
     @Test
     void shouldRejectBlankDesignatedNotificationChannel() {
-        assertThrows(IllegalArgumentException.class, () ->
-            new ProgressionSettings(GUILD_ID, 15, 25, 60, LevelUpNotificationMode.DESIGNATED_CHANNEL, " ")
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new ProgressionSettings(GUILD_ID, 15, 25, 60, LevelUpNotificationMode.DESIGNATED_CHANNEL, " ")
         );
     }
 
@@ -116,8 +124,9 @@ class ProgressionSettingsTest {
     @ParameterizedTest
     @EnumSource(value = LevelUpNotificationMode.class, names = "DESIGNATED_CHANNEL", mode = EnumSource.Mode.EXCLUDE)
     void shouldRejectChannelForNonDesignatedNotificationMode(LevelUpNotificationMode mode) {
-        assertThrows(IllegalArgumentException.class, () ->
-            new ProgressionSettings(GUILD_ID, 15, 25, 60, mode, CHANNEL_ID)
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new ProgressionSettings(GUILD_ID, 15, 25, 60, mode, CHANNEL_ID)
         );
     }
 }

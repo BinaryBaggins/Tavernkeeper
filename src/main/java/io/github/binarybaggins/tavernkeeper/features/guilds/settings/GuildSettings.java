@@ -11,7 +11,7 @@ public record GuildSettings(String guildId, Locale locale) {
      * Constructs a new GuildSettings instance, validating the inputs.
      *
      * @param guildId the ID of the guild, must not be null or blank
-     * @param locale  the locale for the guild, must not be null
+     * @param locale the locale for the guild, must not be null
      */
     public GuildSettings {
         Objects.requireNonNull(guildId);

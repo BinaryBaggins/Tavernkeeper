@@ -17,7 +17,12 @@ class BotConfigTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "", " ", "\t", "\n" })
+    @ValueSource(strings = {
+        "",
+        " ",
+        "\t",
+        "\n"
+    })
     void shouldRejectBlankToken(String token) {
         assertThrows(IllegalArgumentException.class, () -> new BotConfig(token, Path.of("test.db")));
     }

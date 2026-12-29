@@ -15,8 +15,7 @@ public final class CommandListener extends ListenerAdapter {
     private final CommandRegistry registry;
 
     /**
-     * Constructs a new {@link CommandListener} with the given
-     * {@link CommandRegistry}.
+     * Constructs a new {@link CommandListener} with the given {@link CommandRegistry}.
      *
      * @param registry the command registry to use for finding commands
      */
@@ -31,8 +30,7 @@ public final class CommandListener extends ListenerAdapter {
      */
     @Override
     public void onSlashCommandInteraction(SlashCommandInteractionEvent event) {
-        registry
-            .find(event.getName())
+        registry.find(event.getName())
             .ifPresentOrElse(
                 command -> execute(command, event),
                 () -> event.reply("Unknown command.").setEphemeral(true).queue()

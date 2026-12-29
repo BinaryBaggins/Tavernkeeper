@@ -5,8 +5,7 @@ import java.util.OptionalLong;
 /**
  * Defines the universal progression curve used by Tavernkeeper.
  *
- * Cumulative XP required for level L:
- * XP(L) = L³ + 99L
+ * Cumulative XP required for level L: XP(L) = L³ + 99L
  */
 public final class LevelCurve {
 
@@ -33,8 +32,7 @@ public final class LevelCurve {
     }
 
     /**
-     * Returns the highest level whose XP threshold does not exceed
-     * the supplied cumulative XP.
+     * Returns the highest level whose XP threshold does not exceed the supplied cumulative XP.
      *
      * @throws IllegalArgumentException if total XP is negative
      */
@@ -68,8 +66,8 @@ public final class LevelCurve {
      * Returns the remaining experience required to reach the next level.
      *
      * @param totalXp the accumulated experience
-     * @return the remaining experience, or an empty OptionalLong if the
-     *         next level exceeds the representable experience capacity
+     * @return the remaining experience, or an empty OptionalLong if the next level exceeds the representable experience
+     *     capacity
      * @throws IllegalArgumentException if total XP is negative
      */
     public static OptionalLong experienceToNextLevel(long totalXp) {

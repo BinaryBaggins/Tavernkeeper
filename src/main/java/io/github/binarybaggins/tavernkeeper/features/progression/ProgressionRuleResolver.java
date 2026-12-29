@@ -22,8 +22,7 @@ public final class ProgressionRuleResolver {
          * @param excluded whether experience acquisition is prohibited
          * @param modifiers the resolved experience modifier percentages
          * @throws NullPointerException if modifiers or any element is null
-         * @throws IllegalArgumentException if a modifier is invalid or
-         *                                  an excluded resolution contains modifiers
+         * @throws IllegalArgumentException if a modifier is invalid or an excluded resolution contains modifiers
          */
         public Resolution {
             modifiers = List.copyOf(modifiers);
@@ -42,8 +41,7 @@ public final class ProgressionRuleResolver {
      * Resolves channel inheritance and additive role modifiers.
      *
      * @param guildId the guild to which all supplied rules belong
-     * @param channelRules applicable channel rules, ordered from
-     *                     the source channel to its outermost ancestor
+     * @param channelRules applicable channel rules, ordered from the source channel to its outermost ancestor
      * @param roleRules applicable rules for distinct member roles
      * @return the resolved experience acquisition rules
      */

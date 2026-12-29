@@ -27,11 +27,9 @@ public record ProgressionSettings(
      * @param notificationMode the mode for level-up notifications
      * @param notificationChannelId the ID of the notification channel, if applicable
      * @throws NullPointerException if guildId or notificationMode is null
-     * @throws IllegalArgumentException if the guild ID is blank,
-     *                                  the minimum experience is not positive,
-     *                                  the maximum experience is below the minimum,
-     *                                  the cooldown is negative, or the notification
-     *                                  channel ID is inconsistent with the notification mode
+     * @throws IllegalArgumentException if the guild ID is blank, the minimum experience is not positive, the maximum
+     *     experience is below the minimum, the cooldown is negative, or the notification channel ID is inconsistent
+     *     with the notification mode
      */
 
     public ProgressionSettings {
@@ -69,6 +67,7 @@ public record ProgressionSettings(
 
     /**
      * Returns the default progression settings for the given guild.
+     *
      * @param guildId the ID of the guild for which to return default settings
      * @return the default progression settings for the given guild
      */
