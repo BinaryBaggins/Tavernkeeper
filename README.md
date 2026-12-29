@@ -176,30 +176,23 @@ Unit tests do not require a Discord connection or bot token.
 
 ## Code formatting
 
-Tavernkeeper uses Prettier with the Java plugin to maintain
-consistent Java source formatting.
+Spotless uses the same Eclipse JDT profile as Ainulindale.
+The profile is checked into [config/formatting/Ainulindale.xml](config/formatting/Ainulindale.xml).
+Run these commands from the repository root with JDK 25 and Maven 3.9.x.
 
-Node.js 24 and npm are required for formatting only.
-
-Install the formatting dependencies:
-
-```sh
-npm ci
-```
-
-Format all Java sources:
+Format Java sources and tests with:
 
 ```sh
-npm run format
+mvn spotless:apply
 ```
 
-Check formatting without modifying files:
+Check formatting without changing files with:
 
 ```sh
-npm run format:check
+mvn spotless:check
 ```
 
-Formatting is verified automatically by continuous integration.
+The Maven `verify` phase and the CI Formatting job both check formatting.
 
 ## Contributing
 

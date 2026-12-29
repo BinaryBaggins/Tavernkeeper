@@ -39,6 +39,7 @@
     <jacoco.plugin.version>0.8.16</jacoco.plugin.version>
     <maven-enforcer.plugin.version>3.7.0</maven-enforcer.plugin.version>
     <error-prone.version>2.54.0</error-prone.version>
+    <spotless.plugin.version>3.12.0</spotless.plugin.version>
     <spotbugs.plugin.version>4.10.5.0</spotbugs.plugin.version>
     <pitest-maven.plugin.version>1.31.0</pitest-maven.plugin.version>
     <pitest-junit5-plugin.version>1.2.3</pitest-junit5-plugin.version>
@@ -199,6 +200,36 @@
                 <banDuplicatePomDependencyVersions />
               </rules>
             </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>com.diffplug.spotless</groupId>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <version>${spotless.plugin.version}</version>
+        <configuration>
+          <lineEndings>UNIX</lineEndings>
+          <java>
+            <removeUnusedImports/>
+            <importOrder>
+              <order>#,</order>
+            </importOrder>
+            <eclipse>
+              <version>4.41</version>
+              <file>${project.basedir}/config/formatting/Ainulindale.xml</file>
+            </eclipse>
+            <trimTrailingWhitespace/>
+            <endWithNewline/>
+          </java>
+        </configuration>
+        <executions>
+          <execution>
+            <id>check-java-format</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
           </execution>
         </executions>
       </plugin>
