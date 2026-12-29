@@ -19,7 +19,7 @@
     <!-- Dependencies -->
     <junit.version>6.1.3</junit.version>
     <jda.version>6.8.0</jda.version>
-    <logback.version>1.6.8</logback.version>
+    <logback.version>1.6.10</logback.version>
     <mockito.version>5.25.0</mockito.version>
     <sqlite.version>3.55.0.0</sqlite.version>
     <jdbi.version>3.55.0</jdbi.version>
